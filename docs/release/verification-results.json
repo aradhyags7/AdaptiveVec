@@ -1,0 +1,253 @@
+{
+  "audit_date": "2026-12-08",
+  "branch": "release/academic-research-artifact",
+  "build_input_base": "7a7cd33df406c4244fe6557ec3fca4ac0ced92f4",
+  "comparison_checkpoint": "7936c612587c92215d0d77ef33148217fbb12e06",
+  "platform": "Windows, Python 3.14.5, MinGW GCC 16.1.0 with OpenMP, Node.js 22.22.3, npm 10.9.8",
+  "procedure": "Local isolated clone with candidate-file overlay, fresh virtual environment, build directory, and locked npm install.",
+  "commands": {
+    "clone": {
+      "args": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--single-branch",
+        "--branch",
+        "release/academic-research-artifact",
+        "<local-repository>",
+        "<checkout>"
+      ],
+      "exit_code": 0
+    },
+    "venv": {
+      "args": [
+        "python",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "exit_code": 0
+    },
+    "pip_install": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "--no-cache-dir",
+        "--retries",
+        "1",
+        "--timeout",
+        "15",
+        "-r",
+        "requirements.txt"
+      ],
+      "exit_code": 0
+    },
+    "pip_inspect": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "inspect",
+        "--local"
+      ],
+      "exit_code": 0
+    },
+    "pybind_cmakedir": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pybind11",
+        "--cmakedir"
+      ],
+      "exit_code": 0
+    },
+    "cmake_configure": {
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O3",
+        "-Dpybind11_DIR=<checkout>\\.venv\\Lib\\site-packages\\pybind11\\share\\cmake\\pybind11",
+        "-DPYBIND11_FINDPYTHON=ON",
+        "-DPython_EXECUTABLE=<checkout>\\.venv\\Scripts\\python.exe"
+      ],
+      "exit_code": 0
+    },
+    "cmake_build": {
+      "args": [
+        "cmake",
+        "--build",
+        "build",
+        "--parallel",
+        "4"
+      ],
+      "exit_code": 0
+    },
+    "ctest": {
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "--output-on-failure"
+      ],
+      "exit_code": 0
+    },
+    "pytest": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "exit_code": 0
+    },
+    "native_import": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-c",
+        "from adaptivevec import _adaptivevec_cpp as ext; print(ext.__name__)"
+      ],
+      "exit_code": 0
+    },
+    "native_retrieval": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-c",
+        "import numpy as np; from adaptivevec import _adaptivevec_cpp as ac; x=np.arange(256,dtype=np.float32).reshape(32,8); idx=ac.AdaptiveHNSWIndex(8,ac.SpaceType.L2,True); idx.batch_insert(x,num_threads=1); hit=idx.batch_search(x[4:5],k=3,ef=16,num_threads=1)[0]; assert len(hit)==3 and hit[0].dist==0; print(len(hit),hit[0].dist)"
+      ],
+      "exit_code": 0
+    },
+    "fastapi": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-c",
+        "from fastapi.testclient import TestClient; from server import app; r=TestClient(app).get('/api/status'); assert r.status_code==200; assert isinstance(r.json(),dict); print(r.status_code, sorted(r.json()))"
+      ],
+      "exit_code": 0
+    },
+    "npm_ci": {
+      "args": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "npm.cmd",
+        "--prefix",
+        "frontend-react",
+        "ci",
+        "--no-audit",
+        "--no-fund",
+        "--fetch-retries=1"
+      ],
+      "exit_code": 0
+    },
+    "frontend_lint": {
+      "args": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "npm.cmd",
+        "--prefix",
+        "frontend-react",
+        "run",
+        "lint"
+      ],
+      "exit_code": 0
+    },
+    "frontend_build": {
+      "args": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "npm.cmd",
+        "--prefix",
+        "frontend-react",
+        "run",
+        "build"
+      ],
+      "exit_code": 0
+    },
+    "api_small_fixture": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-c",
+        "\nfrom fastapi.testclient import TestClient\nfrom server import app\nc = TestClient(app)\ndef require(response):\n    assert response.status_code == 200, response.text\n    return response.json()\nrequire(c.post('/api/dataset/generate', json={'n_samples': 48, 'dim': 16, 'n_queries': 4}))\nrequire(c.post('/api/index/build', json={'m_base': 8, 'm_min': 4, 'm_max': 12, 'ef_construction_base': 32, 'ef_construction_min': 16, 'ef_construction_max': 64}))\nstate=require(c.get('/api/status'))\nassert state['n_samples'] == 48 and state['stock_built'] and state['adaptive_built']\nassert len(require(c.get('/api/graph/projection?max_nodes=24'))['nodes']) == 24\nsearch=require(c.post('/api/search', json={'query_index': 0, 'k': 3, 'ef_search': 16}))\nassert 'recall' in search['stock'] and 'recall' in search['adaptive']\nsemantic=require(c.post('/api/semantic/search', json={'query': 'skip list hierarchy', 'k': 2}))\nassert semantic['adaptive']['hits'] and 'edge_savings_pct' in semantic['comparison']\nprint('OK: dataset generation, index build, status, graph projection, vector search and semantic search')\n"
+      ],
+      "exit_code": 124
+    },
+    "api_small_fixture_confirmed": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-c",
+        "\nfrom fastapi.testclient import TestClient\nfrom server import app\nc = TestClient(app)\ndef require(response):\n    assert response.status_code == 200, response.text\n    return response.json()\nrequire(c.post('/api/dataset/generate', json={'n_samples': 48, 'dim': 16, 'n_queries': 4}))\nrequire(c.post('/api/index/build', json={'m_base': 8, 'm_min': 4, 'm_max': 12, 'ef_construction_base': 32, 'ef_construction_min': 16, 'ef_construction_max': 64}))\nstate=require(c.get('/api/status'))\nassert state['n_samples'] == 48 and state['stock_built'] and state['adaptive_built']\nassert len(require(c.get('/api/graph/projection?max_nodes=24'))['nodes']) == 24\nsearch=require(c.post('/api/search', json={'query_index': 0, 'k': 3, 'ef_search': 16}))\nassert 'recall' in search['stock'] and 'recall' in search['adaptive']\nsemantic=require(c.post('/api/semantic/search', json={'query': 'skip list hierarchy', 'k': 2}))\nassert semantic['adaptive']['hits'] and 'edge_savings_pct' in semantic['comparison']\nprint('OK: dataset generation, index build, status, graph projection, vector search and semantic search')\n"
+      ],
+      "exit_code": 0
+    },
+    "fastapi_full_confirmed": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "test_api.py"
+      ],
+      "exit_code": 0
+    },
+    "frontend_notice_package": {
+      "args": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "npm.cmd",
+        "--prefix",
+        "frontend-react",
+        "run",
+        "build"
+      ],
+      "exit_code": 0
+    },
+    "repository_checks_final": {
+      "args": [
+        "<checkout>\\.venv\\Scripts\\python.exe",
+        "verify_all.py"
+      ],
+      "exit_code": 0
+    },
+    "preprint_build": {
+      "args": [
+        "tectonic",
+        "--keep-logs",
+        "main.tex"
+      ],
+      "cwd": "<checkout>/research/paper/conference",
+      "exit_code": 0
+    }
+  },
+  "verification": {
+    "tracked_build_inputs_identical": 218,
+    "native_suites_passed_with_assertions": 7,
+    "pytest_passed": 37,
+    "native_retrieval": "3 neighbors; best distance 0.0",
+    "fastapi_status": 200,
+    "fastapi_additional_endpoints_smoke_passed": 6,
+    "fastapi_full_endpoint_test_passed": 1,
+    "vite_template_notice_copied": true,
+    "bundled_frontend_license_count": 7,
+    "primary_artifacts_verified": 18,
+    "conference_artifacts_verified": 18,
+    "preprint_pages": 10,
+    "preprint_sha256": "17d9cd124694699b54af7f589688f2469af3fae09d2cac3338060361c143e7d8",
+    "preprint_rebuild_matches_page_text_and_pixels": true,
+    "software_proposal_matches_apache_source": true,
+    "vendored_license_matches_base": true,
+    "cff_1_2_0_schema_valid": true,
+    "relative_documentation_targets": 365,
+    "preprint_author": "Aradhya Shinde"
+  }
+}

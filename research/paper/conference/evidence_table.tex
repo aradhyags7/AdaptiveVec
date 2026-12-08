@@ -1,0 +1,28 @@
+% Full-width appendix above the two-column bibliography.
+\appendices
+\makeatletter
+\twocolumn[{%
+\begin{minipage}{\textwidth}
+\section{Reproducing the Measurement Scopes}
+The source archive includes the JSON records in Table~\ref{tab:artifacts}, input checksums, the figure generator, and a driver for the precision and disjoint calibration runs. The driver uses the original precision runner and a calibration-only harness that preserves the selection and evaluation calls. The data manifest identifies the exact \texttt{sift\_subset\_100k.fvecs} and \texttt{sift\_query.fvecs} inputs. A different subset changes both the graph and the ground truth. Compare timings within the recorded hardware and execution protocol. The simultaneous ownership reported for replacement counts the two indexes. Process peaks also include live buffers and depend on how long readers retain the prior index. The native implementation is available at \url{https://github.com/aradhyags7/AdaptiveVec}.
+\par\vspace{1.0ex}
+\centering
+\footnotesize
+\def\@captype{table}%
+\caption{Evidence map. Historical files are repository experiment records. Fresh output files are included in the manuscript source archive.}
+\label{tab:artifacts}
+\begin{tabular}{@{}P{.17\textwidth}P{.47\textwidth}P{.29\textwidth}@{}}
+\toprule
+Result & Artifact & Interpretation rule\\
+\midrule
+Geometry and transfer & \texttt{phase\_6\_1\_geometry\_reproduction.json}, \texttt{phase\_5\_3\_cross\_dataset\_validation.json} & Hold dataset and query protocol fixed within a comparison.\\
+External comparison & \texttt{phase\_6\_4\_external\_comparisons.json}, six measured width points & Compare equal widths and report measured recall.\\
+Precision & \texttt{precision\_summary.json} and nine individual JSON runs & Recompute exact FP32 neighbors. Report ownership, current working set, and peak separately.\\
+Deletion & \texttt{phase\_6\_4\_dynamic\_maintenance\_investigation.json} & Distinguish measured candidate properties from a deployed swap.\\
+Streaming & \texttt{phase\_6\_4\_streaming\_budget\_audit.json} & Keep nominal, assigned, realized, and allocated quantities separate.\\
+Calibration & \texttt{calibration.json} and \texttt{run\_manifest.json} & Evaluate the selected configuration on queries [200,700).\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\vspace{1.2ex}%
+}]
+\makeatother

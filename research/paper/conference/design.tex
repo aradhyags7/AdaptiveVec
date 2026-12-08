@@ -1,0 +1,100 @@
+\section{Index Design}
+\subsection{Construction, Serving, and Maintenance}
+Figure~\ref{fig:architecture} shows the separation between index construction, search, and replacement. During construction the allocator assigns the quotas used by graph insertion. After construction, the storage path can encode vectors and release the original coordinate payload. The active index remains the search entry point while a candidate is constructed. An offline calibrator can evaluate alternative build and search parameters. It need not run during each query.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,align=center,text width=30mm,minimum height=10mm},
+ flow/.style={-{Latex[length=2mm]},semithick}]
+\node[box] (p) at (0,0) {Sample distances\\and score geometry};
+\node[box] (b) at (4,0) {Assign quotas\\and build graph};
+\node[box] (s) at (8,0) {Store FP32 or\\compressed codes};
+\node[box] (a) at (12,0) {Serve queries\\on active index};
+\node[box] (c) at (0,-2.2) {Calibrate build and\\search parameters};
+\node[box] (r) at (4,-2.2) {Compact or rebuild\\a candidate};
+\node[box] (g) at (8,-2.2) {Check recall, latency,\\memory, structure};
+\node[box] (w) at (12,-2.2) {Replay mutations\\and swap at admission};
+\draw[flow] (p)--(b); \draw[flow] (b)--(s); \draw[flow] (s)--(a);
+\draw[flow] (c)--(b); \draw[flow] (c)--(r); \draw[flow] (r)--(g);
+\draw[flow] (g)--(w); \draw[flow] (w)--(a);
+\draw[flow,dashed] (11.6,-.52)--(11.6,-1.15)--node[above,font=\footnotesize]{snapshot and mutation journal}(4,-1.15)--(r.north);
+\draw[flow,dashed] (g.south)--(8,-3.15)--node[below,font=\footnotesize]{retain serving index on rejection}(4,-3.15)--(r.south);
+\end{tikzpicture}
+\caption{AdaptiveVec data and maintenance paths. Candidate selection and validation precede synchronized mutation replay and replacement.}
+\label{fig:architecture}
+\end{figure*}
+
+The native search and maintenance implementation is exposed through a Python binding. A FastAPI service and React workbench provide dataset, index, query, and diagnostic views. The experiments below use the native search routines. They exclude HTTP, frontend rendering, and embedding generation from throughput and latency.
+
+\subsection{Geometry Proxies and Connection Budgets}
+For vertex $i$, the recorded SIFT geometry experiment uses 15 corpus probes, indexed by $(i+97j+1)\bmod N$ for $j=0,\dots,14$. Let $r_{i1},\dots,r_{ip}$ be the positive Euclidean distances in ascending order for the nondegenerate case. The allocator uses a dimension proxy and a sparsity proxy:
+\begin{align}
+ \widehat d_i &=
+ \left[\frac{1}{p-1}\sum_{j=1}^{p-1}
+              \log (r_{ip}/r_{ij})\right]^{-1},\\
+ s_i &= \log\!\left(\max\left\{10^{-6},
+           \frac{1}{p}\sum_{j=1}^{p}r_{ij}\right\}\right).
+\end{align}
+The implementation bounds ratios away from zero and one, handles degenerate samples, and bounds the intrinsic-dimension estimate. The estimator draws on local neighbor-distance statistics~\cite{lid}, but strided corpus samples need not be nearest neighbors. Its value here is as a repeatable allocation feature. It is sensitive to corpus ordering and should not be interpreted as a validated manifold dimension estimate.
+
+The allocator standardizes the two signals with a population variance floor of $10^{-8}$. Both standardized signals are clipped to $[-3,3]$ before mixing:
+\begin{equation}
+ S_i=\tfrac12\clip(z_{d,i},-3,3)
+       +\tfrac12\clip(z_{s,i},-3,3).
+\end{equation}
+Positive weights assign a larger share to higher scores. The composite score combines two different properties and supplies no direct measurement of vertex centrality, query traffic, or hubness.
+
+The nominal forward budget is $B=NM$, where $M$ is the uniform reference quota. Given integer bounds $a\le b$ with $Na\le B\le Nb$, the continuous targets are
+\begin{align}
+ w_i &= \exp\big(\clip(\beta S_i,-2,2)\big),\\
+ t_i &= a+(B-Na)\frac{w_i}{\sum_j w_j}.
+ \label{eq:targets}
+\end{align}
+The historical SIFT-100K exponential control uses $M=16$, $a=8$, $b=24$, and $\beta=0.5$. This coefficient is distinct from the configuration switch that enables geometry on layer zero while leaving the upper layers uniform. The targets sum to $B$ before bound clipping. Some may exceed $b$, so the integer repair must handle residuals left after clipping.
+
+\subsection{Integer Repair and the Guarantee It Provides}
+Initialize $m_i=\clip(\lfloor t_i\rfloor,a,b)$ and compute the signed residual $\delta=B-\sum_i m_i$. For positive $\delta$, visit quotas eligible for an increment in decreasing fractional-remainder order. For negative $\delta$, visit quotas eligible for a decrement in increasing order. Apply one unit per visit and repeat the traversal while residual remains. Each update respects the bound. The current implementation checks the budget's feasibility and verifies the sum before returning. The recorded geometry experiment predates the repeated-pass implementation and its measurements are kept with that earlier allocator.
+
+\begin{proposition}
+For finite targets with representable floor values, integer bounds, a feasible budget, and a well-defined remainder order, the repair terminates with $a\le m_i\le b$ and $\sum_i m_i=B$.
+\end{proposition}
+\begin{proof}
+Clipping establishes the bounds before redistribution. If a positive residual remains, the current sum is less than $B\le Nb$. At least one entry is below $b$, so an increment exists. If a negative residual remains, the current sum exceeds $B\ge Na$, so at least one entry can be decremented. Every accepted unit change reduces $|\delta|$ by one and keeps the bounds satisfied. The nonnegative integer $|\delta|$ therefore reaches zero.
+\end{proof}
+
+Priority sorting costs $O(N\log N)$, and the repeated scans cost at most $O(N(b-a))$. The proposition applies to the integer repair given valid arithmetic and ordering. It does not guarantee a particular edge set or a memory total. A single-pass version can consume only one unit per eligible entry. For example, with $a=1$, $b=4$, $B=10$, and targets $(7.2,1.4,1.4)$, clipping yields $(4,1,1)$. One pass can reach $(4,2,2)$, and a second produces $(4,3,3)$. This example separates feasibility of the budget from sufficiency of a single pass.
+
+\subsection{Quotas, Physical Links, and Controls}
+AdaptiveVec applies different quotas at layer zero and keeps an ordinary uniform upper-layer rule. The diversity test can reject a candidate if an already selected neighbor offers a shorter connection to it than the center does. With strict pruning, a rejected candidate is not reconsidered just to fill the quota. Conversely, reciprocal insertion can add a back link subject to the recipient's allowed capacity. Thus nominal forward quota, reserved capacity, realized directed edges, and allocated graph memory are different observables.
+
+The comparison includes an exponential assignment, quantile assignment, shuffled assignment, and reverse score assignment. The shuffle preserves the degree multiset and breaks its connection to vertex scores. The reversed assignment preserves that multiset and changes which end of the score order receives greater connectivity. A high-performing reversal is evidence against interpreting a favorable exponential result as proof that the original score direction is necessary. Measuring adjacency and distance evaluations provides additional evidence about where the throughput differences arise.
+
+\subsection{Scalar Codes and Distance Evaluation}
+For coordinate $j$, let $\ell_j$ and $u_j$ be calibration bounds and $b_q$ the number of bits per coordinate. Given $s_j=(u_j-\ell_j)/(2^{b_q}-1)$, the code is the nearest integer to $(x_{ij}-\ell_j)/s_j$ clipped to $[0,2^{b_q}-1]$. Constant coordinates are handled separately. The query remains floating-point. Asymmetric squared distance evaluates
+\begin{equation}
+ \widehat D(q,x_i)=\sum_{j=1}^d
+                  \big(q_j-(\ell_j+s_j c_{ij})\big)^2.
+\end{equation}
+The inspected AVX2 path widens the codes, converts them to floating point, and uses floating-point fused multiply-add operations for reconstruction and accumulation. Scalar code parity checks measure numerical consistency with the implementation's reference path. They do not measure ranking error relative to the original vectors, which is assessed with exact FP32 ground truth.
+
+The payload sizes are $4Nd$ bytes for FP32, $Nd$ for SQ8, and $N\lceil d/2\rceil$ for SQ4. In the compressed configurations, the index releases its original FP32 buffer after encoding. The precision runner also releases the input corpus array before reporting steady-state working set. Keeping the input array in a caller, retaining raw vectors for reranking, or measuring before compression finishes changes the scope. Table~\ref{tab:precision} reports total ownership and process measurements alongside payload.
+
+\subsection{Logical Deletion and Candidate Admission}
+Logical deletion excludes the ID from returned results and can preserve its role as a traversal step. Physical compaction remaps surviving IDs, repacks storage, and removes dead adjacency. Neighbor expansion and diversity pruning can replenish links on affected layers. Rebuilding provides an alternative when repair cannot preserve search quality. The examined replacement policy evaluates:
+\begin{enumerate}
+\item mean recall and its lower confidence endpoint,
+\item the simultaneous ownership of serving and candidate indexes,
+\item P99 search latency and structural checks,
+\item recall loss relative to the serving reference.
+\end{enumerate}
+The mean and interval are separate acceptance checks, as are latency and structure. In the recorded experiment $R_{\min}=0.98$, the maximum loss is 0.002, the P99 target is 15 ms, and the two-index ownership budget is 120 MiB. The ownership sum excludes construction workspace and potentially retained process allocations. In particular, a post-construction rejection does not bound allocations that have already occurred.
+
+\subsection{Replay and Validation Scope}
+The manager records mutations newer than the candidate's snapshot boundary with sequence numbers. After the candidate passes the checks, the manager obtains exclusive access, applies pending mutations, and updates the active index reference. Remapping ensures replay addresses logical labels after compaction. Readers holding an old reference can finish against the retained object according to the serving manager's ownership scheme.
+
+Measuring the pointer assignment alone misses the work of inserting vectors during replay. The preservation test exercises one finite backlog. Its timer can include waiting for exclusive access. Candidate recall is evaluated before replay, leaving quality after a large backlog an experimental question. Preservation of tested labels and coordinates does not establish crash durability or all-schedule concurrency correctness.
+
+\subsection{Offline Selection and Independent Evaluation}
+The calibrator screens configurations whose analytic lower bound on memory exceeds the budget. It builds candidates and profiles different search widths without rebuilding for every width. For quality uncertainty it resamples individual query recalls with replacement and recomputes the mean for each of 1,000 samples. The percentile endpoints summarize sample variation while keeping the ten neighbor hits within a query together~\cite{efron}. Independence and representativeness of the queries remain assumptions. Short P99 measurements are particularly sensitive to the largest observations.
+
+The outcomes distinguish verified and provisional feasibility, failed validation, infeasibility within the searched grid, invalid inputs, and evaluation errors. A provisional result can satisfy mean recall while missing the lower-bound threshold. A bounded grid may offer no acceptable point even though a different grid or implementation could meet the targets. A final query sample, kept outside tuning, tests the selected configuration without further selection on those queries.

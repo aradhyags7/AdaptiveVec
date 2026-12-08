@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "AdaptiveVec: Geometry-Aware and Resource-Constrained Approximate Nearest Neighbor Search with Dynamic Graph Maintenance"
+message: "Please cite this software checkpoint and, when discussing the research findings, the manuscript edition you consulted."
+type: software
+authors:
+  - family-names: Shinde
+    given-names: Aradhya
+repository-code: "https://github.com/aradhyags7/AdaptiveVec"
+url: "https://github.com/aradhyags7/AdaptiveVec"
+commit: "7936c612587c92215d0d77ef33148217fbb12e06"
+# License and release date are pending approval for this release candidate.
+keywords:
+  - approximate nearest neighbor search
+  - HNSW
+  - scalar quantization
+  - dynamic graph maintenance
+preferred-citation:
+  type: unpublished
+  title: "AdaptiveVec: Geometry-Aware and Resource-Constrained Approximate Nearest Neighbor Search with Dynamic Graph Maintenance"
+  authors:
+    - family-names: Shinde
+      given-names: Aradhya
+  year: 2026
+  url: "https://github.com/aradhyags7/AdaptiveVec/blob/release/academic-research-artifact/pdf/AdaptiveVec_Research_Paper.pdf"
+  notes: "Unpublished conference-format preprint on the academic release branch."

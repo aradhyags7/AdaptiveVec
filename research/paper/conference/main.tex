@@ -1,0 +1,59 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{cite,url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{proposition}{Proposition}
+\newcommand{\rten}{\operatorname{Recall@10}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\E}{\mathbb{R}}
+\newcommand{\MiB}{\ensuremath{\,\mathrm{MiB}}}
+\input{metrics}
+\input{precision_rows}
+\hypersetup{pdftitle={AdaptiveVec: Geometry-Aware and Resource-Constrained Approximate Nearest Neighbor Search with Dynamic Graph Maintenance},pdfauthor={Aradhya Shinde}}
+\begin{document}
+\title{AdaptiveVec: Geometry-Aware and\\Resource-Constrained Approximate Nearest\\Neighbor Search with Dynamic Graph Maintenance}
+\author{\IEEEauthorblockN{Aradhya Shinde}
+\IEEEauthorblockA{Department of Computer Engineering, Vishwakarma Institute of Technology, Pune, India\\
+\texttt{aradhya.1251070058@vit.edu}}}
+\maketitle
+
+\begin{abstract}
+AdaptiveVec is an in-memory hierarchical graph index that redistributes a fixed nominal connection budget using geometric probes, releases original floating-point vectors after scalar quantization, and checks candidate replacements against recall, latency, structural, and memory constraints. In a recorded SIFT-100K experiment, geometry-based allocation increased throughput by 24.0\% over an internal uniform control at similar observed recall. Throughput fell by 27.9\% on a Transformer embedding corpus. On SIFT-100K, precision reruns reduced index-owned memory by \MemorySaved{} with SQ8 and changed mean Recall@10 from \FpRecall{} to \SqRecall{}. In the deletion study, two compacted candidates exceeded a 120 MiB dual-residency limit. A third fit the memory budget and missed the recall target. On SIFT-10K, a selected configuration achieved \CalMean{} Recall@10 on 500 queries withheld from selection, with \CalOwned{} MiB index-owned memory. The experiments characterize the conditions under which these design choices improve a measured operating point.
+\end{abstract}
+\begin{IEEEkeywords}
+approximate nearest neighbor search, HNSW, scalar quantization, dynamic graph indexes
+\end{IEEEkeywords}
+
+\section{Introduction}
+Consider a vector index that must continue answering queries while a smaller replacement is prepared. Whether the replacement can serve traffic depends on more than its final footprint. The current index still occupies memory, deletion may have altered routes through the graph, and the replacement must return adequate neighbors at the required latency. Improving one component of the index can move the bottleneck to another. This work studies those interactions in a single in-memory implementation.
+
+Hierarchical Navigable Small World (HNSW) graphs use sparse upper layers for navigation and a denser base layer for refinement~\cite{hnsw}. A uniform connection parameter is a practical default. Local connectivity can nevertheless vary with the geometry of the vectors, so allocating the same quota to every vertex may leave opportunities for more effective routes. An experimental comparison must control how much connectivity is available. Even when nominal quotas sum to the same number, reciprocal links, pruning, and storage capacity can change the physical graph. We therefore track these quantities separately.
+
+The vector representation presents a second choice. An eight-bit code occupies one quarter of the coordinate payload of a 32-bit float. The effect on total index size depends on the amount of memory already committed to adjacency, metadata, and auxiliary storage. A system that keeps a full-precision copy for reranking must also count that copy. The relevant comparison combines retrieval quality against the original vectors, memory owned by the index, and the process footprint at relevant lifecycle points.
+
+Finally, a dynamic index can mark deleted nodes as unavailable for results while retaining their connections for traversal. The resulting delay in physical reclamation creates a maintenance decision. Compaction is attractive when it is cheaper than reconstruction and produces an adequate graph. Both choices can exceed the memory available for a replacement, even when the resulting index is small. The acceptance procedure should state what was measured, what passed, and whether a candidate actually entered service.
+
+AdaptiveVec combines these design choices in a C++ implementation. Its contributions are:
+\begin{enumerate}
+\item A geometry-based allocation rule with bounded integer quotas, a fixed nominal forward budget, and uniform upper layers.
+\item A storage and replacement design that distinguishes index ownership, process residency, and simultaneous ownership of serving and candidate indexes.
+\item A comparison of design trade-offs using allocation controls, precision runs, external operating points, deletion scenarios, and independent calibration queries.
+\end{enumerate}
+The evidence supports specific operating points. We test when geometry helps and when it does not transfer, how much index memory survives payload compression, and when measured quality and memory conditions disagree. The main comparisons use exact vector-space neighbors as the ground truth. Downstream semantic relevance is outside the evaluation.
+
+\input{related}
+\input{design}
+\input{evaluation}
+\input{discussion}
+
+\input{evidence_table}
+\bibliographystyle{IEEEtran}
+\IEEEtriggeratref{11}
+\bibliography{references}
+\end{document}

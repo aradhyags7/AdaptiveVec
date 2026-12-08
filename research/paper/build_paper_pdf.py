@@ -2,7 +2,6 @@
 AdaptiveVec Academic PDF Builder
 Compiles the complete IEEEtran manuscript into publication-grade PDF:
   - research/paper/adaptivevec_paper.pdf
-  - pdf/AdaptiveVec_Research_Paper.pdf
 Uses standard IEEE two-column typography, KaTeX mathematical typesetting,
 booktabs-style publication tables, formal algorithm boxes, and vector SVG figures.
 Executed via Microsoft Edge / Google Chrome headless print-to-pdf pipeline.
@@ -11,7 +10,6 @@ Executed via Microsoft Edge / Google Chrome headless print-to-pdf pipeline.
 import os
 import sys
 import subprocess
-import shutil
 import time
 
 def generate_html():
@@ -1398,9 +1396,7 @@ document.addEventListener("DOMContentLoaded", function() {
 def build_pdf():
     workspace = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     paper_dir = os.path.join(workspace, "research", "paper")
-    pdf_dir = os.path.join(workspace, "pdf")
     os.makedirs(paper_dir, exist_ok=True)
-    os.makedirs(pdf_dir, exist_ok=True)
 
     html_file = os.path.join(paper_dir, "adaptivevec_paper.html")
     with open(html_file, "w", encoding="utf-8") as f:
@@ -1408,7 +1404,6 @@ def build_pdf():
     print(f"Generated HTML source at: {html_file}")
 
     target_pdf_paper = os.path.join(paper_dir, "adaptivevec_paper.pdf")
-    target_pdf_master = os.path.join(pdf_dir, "AdaptiveVec_Research_Paper.pdf")
 
     # Locate edge or chrome
     edge_paths = [
@@ -1451,9 +1446,6 @@ def build_pdf():
     file_size = os.path.getsize(target_pdf_paper)
     print(f"Successfully generated: {target_pdf_paper} ({file_size:,} bytes)")
 
-    # Copy to master pdf directory as well
-    shutil.copy2(target_pdf_paper, target_pdf_master)
-    print(f"Synchronized copy to: {target_pdf_master}")
 
     # Verify text and page count with pypdf
     try:

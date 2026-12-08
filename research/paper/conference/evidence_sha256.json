@@ -1,0 +1,20 @@
+{
+  "calibration.json": "790a3ecfad98617f335ea9ea90225032a11ac8d4340d33bc5b83a85f59d01daf",
+  "fp32_1.json": "a636007afc259c91c428ee984847b58c76f0f20cbcc0d211a225b9c115c5f099",
+  "fp32_2.json": "e185d32e177b05405b5f0febcdd87d1bbb3a14ce639872aed1d447b3a8f7eacd",
+  "fp32_3.json": "23ec72864d376e422bbad87e965fbb1182cd3ad438c41e1a2420c3e747cd22e9",
+  "phase_5_3_cross_dataset_validation.json": "3202492ccfd68198588341d7eeba3bb78d37d80d1d291052f6ee960138685d43",
+  "phase_6_1_geometry_reproduction.json": "05bd2f9cc3fbfba7b17c038f4b9e23eadfe5009eb7e7594db7bb4aa48aa7c760",
+  "phase_6_4_dynamic_maintenance_investigation.json": "60ee74e1d5863c779cc39d99ec85ffed0027ad6c2a5fc070210ce3243daa5f95",
+  "phase_6_4_exact_calibrator_regression.json": "25049332a037c78f483cb321568bf9a229df272ad72c2f2c46498b37416370fb",
+  "phase_6_4_external_comparisons.json": "52e79d89243199eadbee829df1e36dd8581ba4816cce81c27aca8ec1a71e8fd2",
+  "phase_6_4_streaming_budget_audit.json": "93dd20cabb260737e7d08030ce5ef6b1492f52395b08ad53c79737580ed03b95",
+  "precision_summary.json": "e8f43ad62bae4ce71c7290e2daf07f06f6d2456c97bb31a1e2a6cf5557d4c85c",
+  "run_manifest.json": "0bcd8e0850723c5b7e73e1fc5d165c7cd2dd2a03b0f2e32248045d466977c1fd",
+  "sq4_1.json": "3cd9e307b0cf739d9810281a9b0980bae5d88750dae2d677202b811f4cc3f80e",
+  "sq4_2.json": "7699c9ec99b1153c0cf689a305c489af4f2e30ee3ffa01bf92f426f9d80eee93",
+  "sq4_3.json": "344c4c811b14210deada114621ed7cbb22872587c2c635b9794bd7a07c14d993",
+  "sq8_1.json": "67ce56fd3223708a7aec43f107759ca56bfb3ffab9bd70b0980c92ba286966c4",
+  "sq8_2.json": "5311989bb0acf0a1c14837e5ba3b459d67a1906b3c22848f33c732e4d635876b",
+  "sq8_3.json": "1caf5beea027d83bcbd757d1ec713c3f84a42aeba698169fe7958fe29ed861cd"
+}
