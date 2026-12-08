@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """
-AdaptiveVec Master Submission & Verification Audit Script
-Validates 100% operational readiness across all engines, datasets, benchmarks,
-test suites, academic paper artifacts, and UI bundles.
+AdaptiveVec local repository checks for tests, benchmark files, the preprint,
+and the frontend build.
 
 Usage:
     python verify_all.py
 """
 
 import sys
-import os
-import subprocess
 import time
 import json
 from pathlib import Path
@@ -38,8 +35,7 @@ def report_item(category: str, status: bool, detail: str):
 
 def main():
     start_time = time.time()
-    print_header("ADAPTIVEVEC: MASTER PRE-SUBMISSION AUDIT SUITE")
-    print(f"  {DIM}Timestamp: {time.strftime('%Y-%m-%d %H:%M:%S')} | Target: Conference Submission & Capstone Defense{RESET}\n")
+    print_header("ADAPTIVEVEC: LOCAL REPOSITORY CHECKS")
 
     all_passed = True
 
@@ -92,26 +88,25 @@ def main():
     # 4. Research Paper & Publication Artifacts
     print(f"\n{BOLD}4. Research Paper & Publication Visualizations{RESET}")
     pdf_file = ROOT_DIR / "pdf" / "AdaptiveVec_Research_Paper.pdf"
-    all_passed &= report_item("Compiled Research Monograph", pdf_file.exists() and pdf_file.stat().st_size > 100000, f"{pdf_file.name} ({pdf_file.stat().st_size:,} bytes)")
+    all_passed &= report_item("Research Preprint", pdf_file.is_file(), pdf_file.name)
 
-    tex_file = ROOT_DIR / "pdf" / "paper.tex"
-    all_passed &= report_item("IEEE LaTeX Source", tex_file.exists() and tex_file.stat().st_size > 30000, f"{tex_file.name} formatted with IEEEtran standards")
+    manuscript = ROOT_DIR / "research" / "paper" / "conference"
+    tex_file = manuscript / "main.tex"
+    all_passed &= report_item("IEEE LaTeX Source", tex_file.is_file(), "research/paper/conference/main.tex")
 
-    bib_file = ROOT_DIR / "pdf" / "references.bib"
-    all_passed &= report_item("BibTeX References", bib_file.exists() and bib_file.stat().st_size > 1000, f"{bib_file.name} formatted with standard BibTeX entries")
+    bib_file = manuscript / "references.bib"
+    all_passed &= report_item("BibTeX References", bib_file.is_file(), "research/paper/conference/references.bib")
 
     slides_file = ROOT_DIR / "slides" / "index.html"
     all_passed &= report_item("Defense Slide Deck", slides_file.exists(), f"10-slide interactive conference deck in slides/index.html")
 
-    figures_dir = ROOT_DIR / "pdf" / "paper_figures"
+    figures_dir = manuscript / "figures"
     expected_figures = [
-        "fig1_pareto.png", "fig2_hubness_distribution.png", "fig3_ablation_waterfall.png",
-        "fig4_synthetic_sweep.png", "fig5_multithread_scaling.png", "fig6_dataset_scaling.png",
-        "fig12_dynamic_ef_pareto.png", "fig13_sq4_compression.png", "fig14_transformer_384d_benchmark.png",
-        "fig15_streaming_deletions.png"
+        "calibration.pdf", "external.pdf", "geometry.pdf", "maintenance.pdf",
+        "maintenance_time.pdf", "precision.pdf", "storage.pdf", "streaming.pdf", "transfer.pdf",
     ]
     figures_present = [f for f in expected_figures if (figures_dir / f).exists()]
-    all_passed &= report_item("Publication Figures", len(figures_present) == len(expected_figures), f"{len(figures_present)}/{len(expected_figures)} high-res 300-DPI charts verified")
+    all_passed &= report_item("Publication Figures", len(figures_present) == len(expected_figures), f"{len(figures_present)}/{len(expected_figures)} verified paper benchmark charts")
 
     # 5. Interactive Research Workbench & UI Bundle
     print(f"\n{BOLD}5. Interactive Research Workbench (React 19 + Vite){RESET}")
@@ -119,6 +114,10 @@ def main():
     dist_assets = ROOT_DIR / "frontend-react" / "dist" / "assets"
     ui_bundled = dist_index.exists() and dist_assets.exists() and len(list(dist_assets.glob("*.js"))) > 0
     all_passed &= report_item("React Production Build", ui_bundled, f"Verified in frontend-react/dist/ (HTML5 + CSS + JS bundle)")
+    bundle_notices = dist_index.parent / "THIRD_PARTY_LICENSES.md"
+    all_passed &= report_item("Frontend dependency notices", bundle_notices.is_file(), bundle_notices.name)
+    template_notice = dist_index.parent / "VITE_TEMPLATE_LICENSE.txt"
+    all_passed &= report_item("Frontend template notice", template_notice.is_file(), template_notice.name)
 
     server_file = ROOT_DIR / "server.py"
     all_passed &= report_item("FastAPI REST Engine", server_file.exists(), f"REST server exposing telemetry & projection endpoints")
@@ -126,13 +125,8 @@ def main():
     elapsed = time.time() - start_time
     print_header("FINAL VERIFICATION SCORECARD")
     if all_passed:
-        print(f"  {GREEN}{BOLD}[OK] [100% READY] ALL SUBMISSION REQUIREMENTS FULLY SATISFIED!{RESET}")
+        print(f"  {GREEN}{BOLD}[OK] LOCAL REPOSITORY CHECKS PASSED{RESET}")
         print(f"  {DIM}Total audit duration: {elapsed:.2f} seconds{RESET}")
-        print(f"\n  {BOLD}Next Steps for Presentation & Defense:{RESET}")
-        print(f"    1. Launch Workbench:  {CYAN}uvicorn server:app --reload{RESET} and {CYAN}cd frontend-react && npm run dev{RESET}")
-        print(f"    2. Open Defense Deck: {CYAN}slides/index.html{RESET} (Interactive browser slides)")
-        print(f"    3. Inspect PDF Paper: {CYAN}pdf/AdaptiveVec_Research_Paper.pdf{RESET}")
-        print(f"    4. Push/Tag Release:  {CYAN}git tag -a v1.0.0-submission -m 'Formal Conference Submission'{RESET}\n")
         return 0
     else:
         print(f"  {RED}{BOLD}[X] [INCOMPLETE] One or more verification checks failed.{RESET}\n")

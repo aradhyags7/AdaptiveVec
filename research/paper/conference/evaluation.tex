@@ -1,0 +1,161 @@
+\section{Experimental Protocol}\label{sec:protocol}
+Table~\ref{tab:protocol} separates the recorded experiments from the measurements made for this manuscript. The historical records are kept at their original operating points. The fresh runs use the repository source at \texttt{7a7cd33} on an Intel Core 5 210H with 12 logical processors and about 16 GiB of physical memory. Compilation uses GCC 16.1.0, C++17, \texttt{-O3}, AVX2, FMA, and OpenMP. OpenMP is limited to four threads in the fresh jobs. Each precision executable runs a serial query loop after graph construction. Differences in runner code, query counts, and concurrency prevent a direct comparison of absolute throughput across cohorts.
+
+\begin{table*}[t]
+\centering
+\caption{Experiment cohorts and the scope of their comparisons}
+\label{tab:protocol}
+\begin{tabular}{@{}P{.15\textwidth}P{.22\textwidth}P{.26\textwidth}P{.30\textwidth}@{}}
+\toprule
+Experiment & Data & Query protocol & Comparison scope\\
+\midrule
+Geometry & SIFT-100K, 128 dimensions & 1,000 queries, serial top-100 ranked results, scoring first ten & Five internal allocations, $M=16$, build width 120, requested search width 64.\\
+Transfer & SIFT-500K (128D) and Transformer (57,893 vectors, 384D) & Parallel top-100 runner, scoring first ten & Geometry versus uniform within a dataset. The saved transfer output omits query count.\\
+External & SIFT-100K & 500 queries, serial top-10 & Uniform AdaptiveVec and hnswlib at search widths 16--128, $M=16$, build width 64.\\
+Deletes and replacement & SIFT-100K, 10\%, 25\%, 50\% deletion & 500 queries, or 400 after retuning on a separate 100 & Compare candidate recall and two-index ownership.\\
+Precision (fresh) & SIFT-100K & First 100 queries, native top-10 & Three new process runs per precision. Same widths 64 and $M=16$.\\
+Calibration (fresh) & First 10,000 SIFT base vectors & 200 queries for selection, next 500 for final testing & Evaluate one selected configuration against three constraints.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Ground Truth, Timing, and Comparisons}
+The fresh experiments use a 100,000-vector subset of the Texmex corpus and its associated 10,000-query file~\cite{pq}. The vectors are image descriptors computed with the scale-invariant feature transform (SIFT)~\cite{sift}. The precision runs use the first 100 queries and recompute exact top-ten ground truth on original FP32 vectors. The calibration run uses the first 10,000 base vectors and 700 queries, with exact references recomputed separately for its two partitions. The evidence bundle records file hashes and the code revision. The recorded Transformer corpus aggregates passage embeddings from five domains. Its preparation script lists SciFact, NFCorpus, ArguAna, Webmasters, and Android and samples from the first three query pools. The upstream model revision and input-file checksums are missing from the historical run.
+
+For each precision, we start a new process and construct an index in each run. The three rounds cycle the order of FP32, SQ8 and SQ4. Parallel insertion may alter graph construction order. These are process repetitions with a fixed query prefix, rather than intentionally distinct graph seeds or independent query samples. Throughput includes result scoring in the timed batch. The build interval excludes the explicit encoding and release step, so it cannot support a claim about end-to-end preparation time.
+
+For the SIFT geometry results, the requested output is $k=100$ even though the reported recall uses the first ten returns. A request to return 100 neighbors clamps search width to at least 100. The external benchmark directly requests ten neighbors and uses six search widths. In both cases P95 or P99 describes sampled search latency. The parallel maintenance timings reflect a different execution protocol. We compare throughput only within each experiment and use per-query results, where recorded, to interpret quality intervals.
+
+\section{Evaluation}
+\subsection{Geometry: Throughput, Quality, and Controls}
+Table~\ref{tab:geometry} shows that exponential allocation raises recorded throughput from 2,492.53 to 3,090.98 queries/s on SIFT-100K, a 24.01\% increase. P95 search latency decreases from 0.7797 to 0.4864 ms (37.62\%). Recall@10 changes from 0.9929 to 0.9926. Throughput improves at nearby recall values, with no separate tuning to exactly match recall. The measured allocation decreases from 27.89 to 27.50 MiB, so this experiment controls nominal quota while allowing physical adjacency storage to differ.
+
+\begin{table}[t]
+\centering
+\caption{Recorded SIFT-100K allocation controls}
+\label{tab:geometry}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Allocation & Recall@10 & QPS & P95 (ms) & Evals/query\\
+\midrule
+Uniform & .9929 & 2492.53 & .7797 & 1200.54\\
+Exponential & .9926 & 3090.98 & .4864 & 1169.12\\
+Quantile & .9924 & 2796.41 & .7627 & 1141.94\\
+Shuffled & .9939 & 2379.83 & .8011 & 1204.39\\
+Reversed & .9948 & 2933.39 & .5699 & 1234.63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{geometry.pdf}
+\caption{Throughput and P95 search latency for the SIFT-100K allocation controls. The black bars mark exponential allocation. Each setting has one recorded run.}
+\label{fig:geometry}
+\end{figure*}
+
+Figure~\ref{fig:geometry} shows why both controls matter. Shuffling the same quota multiset performs worse than the uniform control in measured throughput. Reversing the assignment still improves throughput over uniform and yields the highest recall of the five runs. The reversal visits more distances per query than the standard exponential policy. Taken together, the results suggest that the relation between quotas and vertex order matters, but they do not isolate a unique explanation for the benefit or establish the best score direction. Each point is one recorded configuration, with build ordering and scheduler variability unmeasured across repetitions.
+
+The exponential policy records about 2.62\% fewer distance evaluations than uniform, a smaller change than the throughput difference. Distance counts capture only one part of work. Layout, visit bookkeeping, control flow, and operating-system variation can also affect elapsed time. The build takes 34.70 s versus 30.05 s for uniform. Geometry scoring is an additional step in the pipeline, so the search result alone does not establish a net gain for short-lived indexes or read-light workloads.
+
+\subsection{Transfer and External Baseline}
+On SIFT-500K, exponential allocation raises QPS from 11,176.6 to 12,901.6 and changes Recall@10 from 0.9842 to 0.9848. On the Transformer corpus, QPS falls from 15,982.2 to 11,525.1 and Recall@10 changes from 0.9418 to 0.9453. P95 latency on that corpus rises from 1.1876 to 1.9303 ms. The observed geometry policy has useful SIFT operating points and a clear transfer regression. The available runs do not identify whether probe ordering, representation geometry, or another dataset property causes the regression.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{transfer.pdf}
+\caption{Throughput change from uniform to exponential allocation on each dataset. The comparisons use each dataset's own query protocol.}
+\label{fig:transfer}
+\end{figure}
+
+Figure~\ref{fig:transfer} shows that the direction of the throughput change depends on the dataset. Figure~\ref{fig:external} plots a separate single-threaded sweep on SIFT-100K. At search width 64, uniform AdaptiveVec records Recall@10 of 0.9826 and 4,284.25 queries/s, while hnswlib records 0.9774 and 5,420.11 queries/s. At width 128 the points are 0.9914 and 2,546.54 versus 0.9934 and 2,586.01. hnswlib is faster at the same width at all six sampled settings. The observed recall differs at equal search width. This sweep uses uniform allocation for AdaptiveVec.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{external.pdf}
+\caption{Throughput and recall at the six tested search widths on SIFT-100K. The same search width appears at the same tick in both panels.}
+\label{fig:external}
+\end{figure*}
+
+We exclude memory constants embedded in the historical external record because its runner does not measure them. We likewise omit a separate comparison artifact containing hard-coded values and make no benchmark claim against Faiss. The project has a vendored hnswlib copy, but the recorded version label does not establish the exact dependency revision for the historical run. A reproducible external comparison should pin both implementations and report measured physical memory at common recall targets.
+
+\subsection{Precision: Replicated Ownership and Reported Variability}
+The fresh SIFT-100K process repetitions show that SQ8 ownership decreases from \FpOwned{} to \SqOwned{} MiB, a reduction of \MemorySaved{}. All compressed runs report zero resident FP32 payload. The graph accounts for about 25.72 MiB per configuration. Once the coordinates are compressed, further payload savings operate on a smaller fraction of the total. SQ4 lowers remaining ownership to \SqFourOwned{} MiB, but gives a mean Recall@10 of \SqFourRecall{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{storage.pdf}
+\caption{Total index-owned memory by precision on SIFT-100K. Each bar averages three process runs and includes graph and metadata allocations.}
+\label{fig:storage}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Fresh SIFT-100K precision runs. Recall and QPS are mean $\pm$ sample standard deviation over three independent processes. Memory columns report means in MiB.}
+\label{tab:precision}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Mode & Recall@10 & QPS & Payload (MiB) & Owned (MiB) & Working set (MiB) & Peak working set (MiB)\\
+\midrule
+\PrecisionRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{precision.pdf}
+\caption{Mean recall and throughput across three process runs on the same 100 SIFT-100K queries. Table~\ref{tab:precision} reports the corresponding sample standard deviations.}
+\label{fig:precision}
+\end{figure*}
+
+The measured recall difference between SQ8 and FP32 is \PrecisionLoss{} percentage points. An acceptable operating point still depends on the accuracy requirement. The fresh runs evaluate distinct graphs constructed with the same build settings, so the observed recall gap reflects both quantization and build-to-build variation. Using a saved graph with only the representation changed would isolate the latter factors more closely. The heavy reduction for SQ4 motivates measuring the rank errors of the encoded vectors in neighborhoods with small distance margins.
+
+Figure~\ref{fig:storage} shows how much of the serving index remains after compression. Peak working set can rise when constructing, encoding, and releasing raw data in the same process, even as steady-state residency falls. Table~\ref{tab:precision} reports both. Figure~\ref{fig:precision} plots the mean throughput and recall. The throughput spread in Table~\ref{tab:precision} shows why a reliable speed ranking would require more measurements.
+
+\subsection{Deletion: Candidate Quality and Replacement Memory}
+Figure~\ref{fig:maintenance} compares the fixed-width compacted candidate with the rebuilt index on the same 500 queries. The healed serving graph also uses this query set. The retuned run selects from 100 queries and evaluates on a separate 400. Each confidence interval reported below uses 1,000 query bootstrap resamples.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{maintenance.pdf}
+\caption{Deletion study on SIFT-100K. Left panel shows mean recall for compaction and rebuilding. Right panel shows combined ownership of the serving graph and the compacted candidate. Dashed lines mark the targets.}
+\label{fig:maintenance}
+\end{figure*}
+
+At 10\% deletion, the healed mean of 0.9840 passes the point threshold of 0.98, but its lower endpoint of 0.9794 does not. The fixed-width compacted candidate reaches 0.9820, with lower endpoint 0.9770. Simultaneous ownership is 143.98 MiB, even though the candidate alone owns 69.24 MiB. The policy defers compaction. Thus keeping the service available and demonstrating conservative recall feasibility remain distinct outcomes.
+
+At 25\% deletion, the fixed-width compacted candidate achieves 0.9786. Retuning at width 96 improves the observed mean to 0.9865 and lower endpoint to 0.9808. Simultaneous ownership remains 131.16 MiB. Reconstruction reaches 0.9874 with a lower endpoint of 0.9838 but also exceeds the coexistence budget (132.17 MiB). The recorded action recommends rebuilding. It does not establish a completed replacement within 120 MiB.
+
+At 50\% deletion, the compacted candidate fits in 112.60 MiB of simultaneous ownership but misses the recall threshold at 0.9740. Retuning also misses it. Reconstruction reaches 0.9878 with interval $[0.9844,0.9912]$, takes 3.95 s, and is associated with a two-index total of about 113.00 MiB. This is a promising evaluated alternative rather than evidence of an actual deployment under the limit. The recorded action requires a rebuild. The 10\%, 25\%, and 50\% scenarios show distinct reasons to reject a compacted graph.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{maintenance_time.pdf}
+\caption{Elapsed compaction and rebuild times for the three SIFT-100K deletion cases. Each bar is one recorded candidate construction.}
+\label{fig:maintenance-time}
+\end{figure}
+
+Process peak working set reaches approximately 390--474 MiB during the suite. This cumulative high-water mark includes allocations beyond the two indexes. Figure~\ref{fig:maintenance-time} shows that compaction takes less time in all three recorded cases. At 50\% deletion, it takes 1.97 s versus 3.95 s for reconstruction, while the compacted candidate misses the recall target. A deployment subject to a hard physical ceiling needs a pre-construction resource check as well.
+
+\subsection{Streaming: Quota Tracking and Physical Allocation}
+An additional recorded test builds 10,000 vectors, inserts 2,500, marks 1,250 deleted, and compacts the surviving 11,250. Figure~\ref{fig:streaming} uses the detailed streaming audit, which explicitly records assigned quotas and realized directed edges. At batch build, the assigned nominal sum is 160,000 and the edge count is 254,738. At the end, the nominal target is 180,000, the assigned sum is 180,780, and the edge count is 340,486. The observed quota excess is about 0.43\%, while physical adjacency follows a different trajectory. Compaction lowers measured graph allocation from 3.68 to 2.88 MiB in this sequence. These values illustrate this workload and are not a general bound for streaming updates.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{streaming.pdf}
+\caption{Streaming audit from initial build through compaction. The left panel distinguishes assigned forward quotas from actual directed edges. The right panel shows physical graph memory.}
+\label{fig:streaming}
+\end{figure*}
+
+\subsection{Calibration and Replay Verification}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{calibration.pdf}
+\caption{SIFT-10K recall for the selected configuration. The held-out estimate uses 500 queries excluded from selection. Whiskers show 95\% bootstrap intervals. The dashed line marks the 0.92 target.}
+\label{fig:calibration}
+\end{figure}
+
+The older SIFT-10K calibrator artifact includes the first 200 tuning queries in a reported 500-query deployment sample. We reran the corrected current-source path, selecting from $[0,200)$ and evaluating on $[200,700)$ in the SIFT query file. The selected configuration is \CalChoice{}, with the optional adaptive search control \CalSearchControl{}. It reaches \CalMean{} Recall@10 (95\% bootstrap interval [\CalLower{}, \CalUpper{}]), \CalOwned{} MiB index-owned memory, and \CalPninety{} ms measured P99 on the final sample. Figure~\ref{fig:calibration} shows how the selection and held-out estimates differ. The lower endpoint passes the 0.92 recall target, and the measured memory and latency fit the 4.5 MiB and 5 ms limits. These measurements characterize this query split, search grid, and execution environment.
+
+The native preservation test exercises 350 journal operations: 200 inserts, 100 deletes, and 50 updates. It compares final labels and vectors with an authoritative state and checks deleted labels are absent. The project has separately recorded seven native test suites and 37 Python tests passing. An ownership stress test with no equivalent replay backlog addresses a different execution path. We report preservation for the tested synthetic schedule and do not infer a bound on replay cost, absence of races, or quality after a large mutation burst.

@@ -1,0 +1,31 @@
+\section{Related Work and Research Questions}
+Graph-based approximate search constructs an index whose edges serve as candidate routes. HNSW uses multiple graph layers and neighbor diversity to preserve useful navigation paths~\cite{hnsw}. Relative-neighborhood graphs provide a geometric perspective on why a nearby alternative can make an edge redundant~\cite{rng}. NN-Descent builds a candidate graph through local neighbor refinement~\cite{nndescent}, and the Navigating Spreading-out Graph prunes a candidate graph to improve navigation~\cite{nsg}. AdaptiveVec retains the HNSW hierarchy and varies the connection quotas at the base layer. The hnswlib library supports insertion, updates, and marked deletions~\cite{hnswlib}.
+
+Levina and Bickel estimate intrinsic dimension from local neighbor distances~\cite{lid}. Zhang and Miller adapt query exploration effort based on the distribution of distances~\cite{adaef}. Jin \emph{et al.}\ adapt HNSW connection and search parameters using density and dimensionality~\cite{jin}. Consequently, using geometric information and adjusting an HNSW parameter are established ideas. The question here is narrower: when the nominal sum of forward quotas is fixed, does assigning those quotas by a geometry proxy improve routing relative to a uniform allocation or a permuted control? A direct comparison with Dynamic HNSW would test advantages beyond the internal controls used here.
+
+Faiss implements several storage and search strategies~\cite{faiss}, including HNSW with scalar quantization~\cite{faissfactory}. Product quantization partitions each vector into subspaces and encodes them with learned codebooks~\cite{pq}. Anisotropic vector quantization shapes the encoding loss to preserve large query--vector inner products~\cite{avq}. VSAG combines scalar quantization, automatic tuning, and efficient memory access~\cite{vsag}. We ask how much memory a scalar-quantized graph owns after it releases the original payload, and how that saving compares with process residency and loss of retrieval quality under squared Euclidean distance.
+
+DiskANN uses graph search to address storage and memory limits at larger scale~\cite{diskann}. FreshDiskANN extends this line to streaming updates~\cite{freshdiskann}. SPANN keeps inverted-index centroids in memory and posting lists on disk~\cite{spann}. AdaptiveVec targets in-memory replacement and measures whether a candidate can meet both the retrieval targets and the budget for coexisting with the serving index. The recorded gate operates after candidate construction, when the memory needed to build the candidate may already have been allocated.
+
+ANN-Benchmarks compares quality and throughput across parameter sweeps~\cite{annbench}. The NeurIPS billion-scale challenge also specifies separate hardware tracks, making the resource envelope part of the comparison~\cite{bigann}. Here the external sweep controls search width and reports the recall each system achieves. A separate calibration experiment uses query-level bootstrap resampling~\cite{efron} and a disjoint final query interval to test whether a selected operating point meets the stated targets.
+
+\section{Problem and Measurement Model}
+Let $X_t\subset\E^d$ be the active corpus of $N_t$ vectors at time $t$. For a query $q$, denote its exact $k$ nearest active vectors by $G_k(q,X_t)$ and the index result by $A_k(q)$. We measure
+\begin{equation}
+r_k(q) = \frac{|A_k(q)\cap G_k(q,X_t)|}{k}, \qquad
+\widehat R_k = \frac{1}{|\mathcal Q|}\sum_{q\in\mathcal Q}r_k(q).
+\end{equation}
+Ground truth uses squared Euclidean distance for the experiments reported here. The full-precision reference stays fixed when the vector representation changes. For a deletion experiment, the exact result is recomputed for the survivor set. These choices prevent a change in the reference from being read as a retrieval improvement.
+
+An index configuration $\theta$ includes the nominal degree, build width, search width, and coordinate precision. For a given query sample, configuration selection chooses from a finite set $\Theta$ under constraints on mean recall, owned memory, and the measured 99th percentile of search latency:
+\begin{equation}
+\begin{aligned}
+ &\widehat R_k(\theta)\ge R_{\min},\quad
+ M_{\mathrm{own}}(\theta)\le M_{\max},\\
+ &\widehat T_{99}(\theta)\le T_{\max}.
+\end{aligned}
+\label{eq:service}
+\end{equation}
+Depending on the workload, a selection minimizes memory or prefers a faster feasible point. A conservative recall check can additionally require that the lower endpoint $L_R$ of an estimated interval meet $R_{\min}$. Feasibility is conditional on the stated search space and observed workload.
+
+We label memory in MiB ($2^{20}$ bytes), including fields that older runners labeled MB. Index ownership counts vector allocations, adjacency capacity, and index metadata. The current process working set includes additional allocations such as input arrays and runtime buffers. The peak working set is an operating-system high-water mark over a process lifetime. Simultaneous ownership $M_{\mathrm{serve}}+M_{\mathrm{candidate}}$ is yet another quantity. Each scope answers a different resource question, so one cannot supply the missing measurement for another.

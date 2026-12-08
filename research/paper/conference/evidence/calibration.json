@@ -1,0 +1,22 @@
+{
+"vectors": 10000,
+"dims": 128,
+"selection_range": [0, 200],
+"evaluation_range": [200, 700],
+"status": "VERIFIED_FEASIBLE",
+"has_candidate": true,
+"m": 8,
+"ef_construction": 30,
+"ef_search": 32,
+"precision": "SQ8",
+"adaptive_search": false,
+"selected_mean": 0.969000,
+"selected_low": 0.956000,
+"selected_high": 0.981000,
+"evaluation_mean": 0.936600,
+"evaluation_low": 0.927600,
+"evaluation_high": 0.944800,
+"owned_mib": 3.365372,
+"p99_ms": 0.087300,
+"qps": 24941.885407
+}

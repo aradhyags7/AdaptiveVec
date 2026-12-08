@@ -1,0 +1,152 @@
+{
+  "started_utc": "2026-12-08T03:48:25.644078+00:00",
+  "finished_utc": "2026-12-08T03:49:53.616239+00:00",
+  "head": "7a7cd33df406c4244fe6557ec3fca4ac0ced92f4",
+  "threads": 4,
+  "commands": [
+    {
+      "args": [
+        "C:/msys64/ucrt64/bin/g++.exe",
+        "--version"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "C:/msys64/ucrt64/bin/g++.exe",
+        "-std=c++17",
+        "-O3",
+        "-mavx2",
+        "-mfma",
+        "-fopenmp",
+        "cpp/benchmark_fresh_precision.cpp",
+        "-o",
+        "{run_output}/precision.exe",
+        "-lpsapi"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "C:/msys64/ucrt64/bin/g++.exe",
+        "-std=c++17",
+        "-O3",
+        "-mavx2",
+        "-mfma",
+        "-fopenmp",
+        "-Icpp",
+        "-Ithird_party/hnswlib",
+        "{run_output}/calibration_holdout.cpp",
+        "-o",
+        "{run_output}/calibration.exe",
+        "-lpsapi"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/calibration.exe",
+        "{run_output}/calibration.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "fp32",
+        "--output",
+        "{run_output}/fp32_1.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq8",
+        "--output",
+        "{run_output}/sq8_1.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq4",
+        "--output",
+        "{run_output}/sq4_1.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq8",
+        "--output",
+        "{run_output}/sq8_2.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq4",
+        "--output",
+        "{run_output}/sq4_2.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "fp32",
+        "--output",
+        "{run_output}/fp32_2.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq4",
+        "--output",
+        "{run_output}/sq4_3.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "fp32",
+        "--output",
+        "{run_output}/fp32_3.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "{run_output}/precision.exe",
+        "--precision",
+        "sq8",
+        "--output",
+        "{run_output}/sq8_3.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "inputs_sha256": {
+    "data/sift_subset_100k.fvecs": "7145bedfe09fe8d1afcc9ad743eb6ba6218dc766b77c4b0bbe82d22b78e265ba",
+    "data/sift_query.fvecs": "f7fc9be140accdfd64116c2fa2365ecdb69b8f084970c6b0532db5ff79ac8fdc",
+    "cpp/phase6_4_runner.cpp": "2a5d6e435d410ab1adcfef432da237779e85c479da4c96b328929f1f93653892",
+    "cpp/benchmark_fresh_precision.cpp": "4e468cd6854aa3efac70d1c67eaa26c9da3db09b092116ab4333be2bd0519be4",
+    "cpp/adaptive_hnsw.hpp": "bf00e4bc78587c33a9d51f7cc6b49c507cf3788e8a19cb045490e42153dde6e2",
+    "cpp/auto_calibrator.hpp": "18be554f836b54e91d87733a1e5ee766acdae41db9f6df134b1f78b9e884be8a"
+  }
+}
