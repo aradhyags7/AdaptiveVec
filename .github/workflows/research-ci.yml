@@ -51,7 +51,9 @@ jobs:
         env:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
         run: |
-          Join-Path $env:MSYS2_ROOT 'ucrt64/bin' >> $env:GITHUB_PATH
+          $gccBin = Join-Path $env:MSYS2_ROOT 'ucrt64/bin'
+          $gccBin >> $env:GITHUB_PATH
+          "ADAPTIVEVEC_GCC_BIN=$gccBin" >> $env:GITHUB_ENV
           'CXX=g++' >> $env:GITHUB_ENV
 
       - name: Configure & Build C++ Engine + Extension
@@ -65,9 +67,21 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure --timeout 120
 
       - name: Verify Core Python Imports & Pytest Suite
+        shell: bash
         run: |
-          python -c "import adaptivevec; from adaptivevec import _adaptivevec_cpp; print('Loaded:', _adaptivevec_cpp.__name__)"
-          pytest -q
+          python - <<'PY'
+          import os
+          import pytest
+
+          dll_directory = None
+          if os.name == "nt":
+              dll_directory = os.add_dll_directory(os.environ["ADAPTIVEVEC_GCC_BIN"])
+
+          from adaptivevec import _adaptivevec_cpp
+
+          print("Loaded:", _adaptivevec_cpp.__name__)
+          raise SystemExit(pytest.main(["-q"]))
+          PY
 
   frontend-workbench-build:
     name: Frontend Lint & Build Check
