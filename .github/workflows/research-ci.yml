@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           PYBIND11_CMAKE_DIR="$(python -m pybind11 --cmakedir)"
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -Dpybind11_DIR="${PYBIND11_CMAKE_DIR}"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE=-O3 -Dpybind11_DIR="${PYBIND11_CMAKE_DIR}"
           cmake --build build --config Release --parallel 4
 
       - name: Run Native CTest Suites

@@ -239,12 +239,13 @@ void test_concurrency_correctness() {
     std::atomic<bool> stop_flag{false};
     std::atomic<uint64_t> search_count{0};
 
-    // Reader threads doing concurrent searches
+    // Use a finite workload because shared_mutex need not give waiting writers priority.
+    constexpr int search_limit = 1000;
     auto reader_fn = [&]() {
         std::mt19937 lrng(std::hash<std::thread::id>{}(std::this_thread::get_id()));
         std::uniform_real_distribution<float> ldist(-1.0f, 1.0f);
         std::vector<float> q(dim);
-        while (!stop_flag.load(std::memory_order_relaxed)) {
+        for (int query = 0; query < search_limit && !stop_flag.load(std::memory_order_relaxed); ++query) {
             for (size_t d = 0; d < dim; ++d) q[d] = ldist(lrng);
             auto res = index.search(q.data(), 5, 16);
             search_count.fetch_add(1, std::memory_order_relaxed);
@@ -618,11 +619,11 @@ void test_concurrent_search_insert_delete_and_batch_search() {
     idx.batch_insert(init_data.data(), n_init, 4);
 
     std::atomic<bool> stop_flag{false};
+    constexpr size_t search_limit = 1000;
     std::vector<std::thread> readers;
     for (int t = 0; t < 3; ++t) {
         readers.emplace_back([&, t]() {
-            size_t iter = 0;
-            while (!stop_flag.load(std::memory_order_relaxed)) {
+            for (size_t iter = 0; iter < search_limit && !stop_flag.load(std::memory_order_relaxed); ++iter) {
                 const float* q = &init_data[((iter * 7 + t) % n_init) * dim];
                 auto r = idx.search(q, 5, 32);
                 for (const auto& c : r) {
@@ -632,7 +633,6 @@ void test_concurrent_search_insert_delete_and_batch_search() {
                     auto br = idx.batch_search(&init_data[0], 8, 5, 24, 2);
                     TEST_ASSERT(br.size() == 8, "Concurrent batch_search result size mismatch");
                 }
-                iter++;
             }
         });
     }
