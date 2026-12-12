@@ -11,7 +11,7 @@
 [![Pytest](https://img.shields.io/badge/Pytest-37_Tests-2EA44F?style=flat-square)](tests/)
 [![Manuscript](https://img.shields.io/badge/Preprint-10_Pages-1F2937?style=flat-square)](pdf/AdaptiveVec_Research_Paper.pdf)
 
-> **Start here:** [Research preprint](pdf/AdaptiveVec_Research_Paper.pdf) · [Conference LaTeX sources](research/paper/conference/) · [Methods and limitations](docs/README.md) · [Reproduction results](docs/release/verification-results.json).
+> **Start here:** [Interactive workbench](https://aradhyags7.github.io/AdaptiveVec/workbench/) · [Research preprint](pdf/AdaptiveVec_Research_Paper.pdf) · [Conference LaTeX sources](research/paper/conference/) · [Methods and limitations](docs/README.md) · [Reproduction results](docs/release/verification-results.json).
 
 ---
 
@@ -153,7 +153,7 @@ tectonic main.tex
 | [`research/paper/`](research/paper/README.md) | Current IEEEtran preprint, nine monochrome benchmark figures, 20 references, and the historical edition |
 | **Academic citation** | [`CITATION.cff`](CITATION.cff) and BibTeX below |
 | [`pdf/`](pdf/README.md) | Compiled manuscript [`AdaptiveVec_Research_Paper.pdf`](pdf/AdaptiveVec_Research_Paper.pdf) and slide/UI figures |
-| [`frontend-react/`](frontend-react/) & [`frontend/`](frontend/) | Canonical React 19 Workbench & lightweight static demo deployed via GitHub Pages |
+| [`frontend-react/`](frontend-react/) & [`frontend/`](frontend/) | React 19 research workbench and static demo, both deployed via GitHub Pages |
 | [`tests/`](tests/) & [`benchmarks/`](benchmarks/) | Pytest suite (`37` tests) & dataset preparation / external baseline scripts |
 
 ---

@@ -194,19 +194,19 @@ Detailed topological analysis of the Architecture B graph on SIFT-100K (`experim
 
 The following deliverables have been generated, audited, and committed:
 
-1. **[original_architecture_recovery.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/original_architecture_recovery.md)**: Technical monograph detailing the original mathematical formulations, online estimators, layer scaling, and hubness heuristics.
-2. **[architecture_comparison.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/architecture_comparison.md)**: Side-by-side comparative analysis of Architecture A, B, C, and external baselines.
-3. **[geometry_aware_research_direction.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/geometry_aware_research_direction.md)**: Formulation of graph connectivity as a constrained resource allocation problem and Phase 5.x roadmap.
-4. **[stable_component_inventory.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/stable_component_inventory.md)**: Exhaustive component registry categorizing active, restored, and permanently archived modules.
-5. **[phase_5_0_regression_audit.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_regression_audit.md)**: Detailed audit tracking modifications, regressions, and root causes across all Git commits from Phase 0 to 4.3.
-6. **[phase_5_0_architectural_changes.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_architectural_changes.json)**: Machine-readable change matrix for all 12 major architectural shifts.
-7. **[phase_5_0_original_baseline.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_original_baseline.json)**: Verified stepwise ablation benchmarks for Architecture A.
-8. **[phase_5_0_optimized_original_results.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_optimized_original_results.json)**: Empirical benchmark results for Architecture B on SIFT-100K and Transformer-384D.
-9. **[phase_5_0_current_architecture_results.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_current_architecture_results.json)**: Benchmark measurements for Architecture C (Phase 4.3 Static Control).
-10. **[phase_5_0_geometry_ablation.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_geometry_ablation.json)**: Complete 8-experiment geometry ablation suite (Exp A through H).
-11. **[phase_5_0_graph_statistics.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_graph_statistics.json)**: Detailed structural topology and quartile degree metrics.
-12. **[phase_5_0_external_baselines.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_external_baselines.json)**: Empirical measurements for hnswlib, FAISS HNSW, and AdaptiveVec control.
-13. **[phase_5_0_final_report.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_0_final_report.md)**: This executive report.
+1. **[original_architecture_recovery.md](../docs/original_architecture_recovery.md)**: Technical monograph detailing the original mathematical formulations, online estimators, layer scaling, and hubness heuristics.
+2. **[architecture_comparison.md](../docs/architecture_comparison.md)**: Side-by-side comparative analysis of Architecture A, B, C, and external baselines.
+3. **[geometry_aware_research_direction.md](../docs/geometry_aware_research_direction.md)**: Formulation of graph connectivity as a constrained resource allocation problem and Phase 5.x roadmap.
+4. **[stable_component_inventory.md](../docs/stable_component_inventory.md)**: Exhaustive component registry categorizing active, restored, and permanently archived modules.
+5. **[phase_5_0_regression_audit.md](../experiments/phase_5_0_regression_audit.md)**: Detailed audit tracking modifications, regressions, and root causes across all Git commits from Phase 0 to 4.3.
+6. **[phase_5_0_architectural_changes.json](../experiments/phase_5_0_architectural_changes.json)**: Machine-readable change matrix for all 12 major architectural shifts.
+7. **[phase_5_0_original_baseline.json](../experiments/phase_5_0_original_baseline.json)**: Verified stepwise ablation benchmarks for Architecture A.
+8. **[phase_5_0_optimized_original_results.json](../experiments/phase_5_0_optimized_original_results.json)**: Empirical benchmark results for Architecture B on SIFT-100K and Transformer-384D.
+9. **[phase_5_0_current_architecture_results.json](../experiments/phase_5_0_current_architecture_results.json)**: Benchmark measurements for Architecture C (Phase 4.3 Static Control).
+10. **[phase_5_0_geometry_ablation.json](../experiments/phase_5_0_geometry_ablation.json)**: Complete 8-experiment geometry ablation suite (Exp A through H).
+11. **[phase_5_0_graph_statistics.json](../experiments/phase_5_0_graph_statistics.json)**: Detailed structural topology and quartile degree metrics.
+12. **[phase_5_0_external_baselines.json](../experiments/phase_5_0_external_baselines.json)**: Empirical measurements for hnswlib, FAISS HNSW, and AdaptiveVec control.
+13. **[phase_5_0_final_report.md](../experiments/phase_5_0_final_report.md)**: This executive report.
 
 ---
 

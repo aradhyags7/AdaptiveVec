@@ -62,7 +62,7 @@ This document conducts a rigorous scientific and empirical audit of every major 
 - **Original Context:** Manuscript §5.1 proposing local mutual neighbor bridging upon node deletion.
 - **Audit Verdict:** **Verified.**
 - **Scientific Audit:**
-  - Validated across 10%, 25%, and 50% cumulative deletions in [`experiments/phase_6_0_lifecycle_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_lifecycle_validation.json).
+  - Validated across 10%, 25%, and 50% cumulative deletions in [`experiments/phase_6_0_lifecycle_validation.json`](../experiments/phase_6_0_lifecycle_validation.json).
   - Under 50% node churn, naive tombstone deletion dropped Recall@10 to $99.70\%$. Local graph healing re-established routing continuity, achieving **$99.98\%$ recall** (+0.28% recall lift).
   - Healing takes $<86\text{ ms}$ for 2,500 deletions.
   - *Conclusion:* Local graph healing successfully preserves graph navigability under high churn.

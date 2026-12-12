@@ -11,8 +11,8 @@ export const SlideDrawer: React.FC = () => {
   // Local state for index builder parameters
   const [degreeM, setDegreeM] = useState(16);
   const [efConstruction, setEfConstruction] = useState(100);
-  const [alphaLID, setAlphaLID] = useState(0.45);
-  const [betaDensity, setBetaDensity] = useState(0.35);
+  const [alphaLID, setAlphaLID] = useState(0.50);
+  const [betaDensity, setBetaDensity] = useState(0.50);
 
   const renderContent = () => {
     switch (activeDrawer) {
@@ -45,8 +45,11 @@ export const SlideDrawer: React.FC = () => {
               <button
                 className={styles.exportBtn}
                 onClick={() => {
-                  const headers = "dataset,configuration,n_samples,dim,qps,recall_at_10,total_edges,memory_mb,build_time_sec\n";
-                  const rows = results.map(r => `"${r.dataset}","${r.configuration}",${r.n_samples},${r.dim},${r.qps},${r.recall_at_10},${r.total_edges},${r.memory_mb},${r.build_time_sec}`).join('\n');
+                  const headers = "dataset,configuration,n_samples,dim,qps,recall_at_10,total_edges,nominal_l0_quota,memory_mib,memory_scope,build_time_sec\n";
+                  const rows = results.map(r => [
+                    `"${r.dataset}"`, `"${r.configuration}"`, r.n_samples, r.dim, r.qps, r.recall_at_10,
+                    r.total_edges, r.nominal_l0_quota, r.memory_mb, r.memory_scope, r.build_time_sec,
+                  ].join(',')).join('\n');
                   const blob = new Blob([headers + rows], { type: 'text/csv' });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
@@ -64,25 +67,25 @@ export const SlideDrawer: React.FC = () => {
             </div>
 
             <div className={styles.snippetBlock}>
-              <div className={styles.snippetTitle}>Verified LaTeX Table Output</div>
+              <div className={styles.snippetTitle}>Verified LaTeX Table Output (Checkpoint 7936c61)</div>
               <pre className={styles.codeSnippet}>
 {`\\begin{table}[t]
 \\centering
 \\small
 \\begin{tabular}{lrrrr}
 \\toprule
-Step Configuration & Recall@10 & QPS & Edges & RAM (MB) \\\\
+Configuration (SIFT-100K, B0=1.6M) & Recall@10 & QPS & P95 (ms) & RAM (MB) \\\\
 \\midrule
-1. Baseline HNSW (Fixed M=16) & 0.9913 & 4,708.1 & 2,709,125 & 59.93 \\\\
-2. + Dynamic M(x) & efC(x)    & 0.9883 & 5,147.1 & 2,549,825 & 59.32 \\\\
-3. + Layer-Decoupled Scaling  & 0.9887 & 2,242.3 & 2,515,277 & 59.19 \\\\
-4. + Hubness Reg (mu=0.15)    & 0.9854 & 5,452.0 & 2,510,334 & 59.17 \\\\
-5. + Ada-ef Exit (Featured)   & 0.9745 & 7,075.3 & 2,509,138 & 59.16 \\\\
-6. + INT8 SQ8 Quantization    & 0.9594 & 2,987.6 & 2,509,743 & 22.54 \\\\
+Strict RNG Uniform (M=16)       & 0.9929 & 2,492.5 & 0.780 & 27.89 (Graph) \\\\
+Normalized Exponential (0.5/0.5)& 0.9926 & 3,091.0 & 0.486 & 27.50 (Graph) \\\\
+Normalized Quantile (Quintiles) & 0.9924 & 2,796.4 & 0.763 & 27.19 (Graph) \\\\
+Shuffled Degree Control         & 0.9939 & 2,379.8 & 0.801 & --- \\\\
+Reversed Geometry Control       & 0.9948 & 2,933.4 & 0.570 & --- \\\\
+Pure SQ8 ADC (Isolated Purged)  & 0.9770 & 12,437.2 & ---  & 41.85 (Owned) \\\\
 \\bottomrule
 \\end{tabular}
-\\caption{Empirical SIFT-100K benchmarks on ${hardware.model} (${hardware.cores}C/${hardware.threads}T, AVX2/FMA, 16GB RAM).}
-\\label{tab:adaptivevec_ablation}
+\\caption{Audited SIFT-100K results on ${hardware.model} (${hardware.cores}C/${hardware.threads}T, AVX2/FMA, 16GB RAM).}
+\\label{tab:adaptivevec_audited}
 \\end{table}`}
               </pre>
             </div>

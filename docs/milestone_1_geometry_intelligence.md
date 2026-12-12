@@ -39,9 +39,9 @@ AdaptiveVec introduces **Budget-Normalized Layer-Decoupled Geometric Routing**:
 ---
 
 ## 4. Implementation Details
-- **Core Engine:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L657-L720) implements geometric profiling functions.
-- **Budget Allocator:** [`cpp/budget_allocator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/budget_allocator.hpp#L40-L125) implements the Largest-Remainder budget distribution and Exponential/Quantile transforms.
-- **Decoupled Connectivity Logic:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L1370-L1410) dynamically assigns degree limits during Layer 0 neighbor selection.
+- **Core Engine:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L657-L720) implements geometric profiling functions.
+- **Budget Allocator:** [`cpp/budget_allocator.hpp`](../cpp/budget_allocator.hpp#L40-L125) implements the Largest-Remainder budget distribution and Exponential/Quantile transforms.
+- **Decoupled Connectivity Logic:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L1370-L1410) dynamically assigns degree limits during Layer 0 neighbor selection.
 - **SIMD Optimizations:** Distance evaluations use AVX2-accelerated FMA L2 kernels (`fvec_L2sqr_avx2`).
 
 ---
@@ -66,7 +66,7 @@ Evaluated across 10,000 test queries at $efSearch=64$:
 | **Uniform Canonical Baseline** | 98.42% | 11,176.6 | 2.19 ms | 12,507,239 | 178.4 MB |
 | **Normalized Exponential Allocation** | **98.48%** | **12,901.6 (+15.4%)** | **1.27 ms (-42.0%)** | 12,506,570 | 178.4 MB |
 
-Validation Artifact: [`experiments/phase_6_0_geometry_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_geometry_validation.json).
+Validation Artifact: [`experiments/phase_6_0_geometry_validation.json`](../experiments/phase_6_0_geometry_validation.json).
 
 ---
 

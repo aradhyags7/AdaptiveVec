@@ -83,3 +83,34 @@
   background: var(--accent);
   border-radius: 0 2px 2px 0;
 }
+
+@media (max-width: 640px) {
+  .rail {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    flex: none;
+    flex-direction: row;
+    padding: 4px 6px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-x: auto;
+  }
+
+  .brandMark {
+    flex: none;
+    margin: 0 6px 0 0;
+    width: 24px;
+    height: 24px;
+  }
+
+  .toolGroup, .bottomGroup {
+    width: auto;
+    flex: none;
+    flex-direction: row;
+    gap: 2px;
+  }
+
+  .railBtn { width: 32px; height: 34px; }
+  .activeIndicator { display: none; }
+}

@@ -27,7 +27,7 @@ All 6 required empirical JSON artifacts were generated, validated, and verified 
 
 ## 2. Status of the 12 Tracked Residual Issues
 
-Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/phase_6_3_residual_issue_register.md) has been investigated, resolved, and verified:
+Every tracked issue from [docs/phase_6_3_residual_issue_register.md](../docs/phase_6_3_residual_issue_register.md) has been investigated, resolved, and verified:
 
 | Issue ID | Topic | Final State | Verification Evidence |
 |:---|:---|:---:|:---|
@@ -49,7 +49,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
 ## 3. Analysis of the Six Phase 6.3 Empirical Artifacts
 
 ### 3.1 Artifact 1: AutoCalibrator Rigorous Feasibility Audit
-- **Artifact File:** [experiments/phase_6_3_calibrator_regression.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_calibrator_regression.json)
+- **Artifact File:** [experiments/phase_6_3_calibrator_regression.json](../experiments/phase_6_3_calibrator_regression.json)
 - **Historical Failing Scenario Reproduction:**
   - Parameters: $R_{\text{target}} = 0.92, M_{\text{max}} = 4.5\text{ MB}, \tau_{p99} = 5.0\text{ ms}$, `MinMemory`.
   - In Phase 6.1, Trial 1 ($efSearch=16, R=0.8476$, memory 4.1 MB) was falsely selected because it minimized memory despite violating recall.
@@ -66,7 +66,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
   8. `TEST_8_PREBUILT_SEARCH_CALIBRATION`: PASS.
 
 ### 3.2 Artifact 2: Compaction Quality and Churn Sweep
-- **Artifact File:** [experiments/phase_6_3_compaction_quality.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_compaction_quality.json)
+- **Artifact File:** [experiments/phase_6_3_compaction_quality.json](../experiments/phase_6_3_compaction_quality.json)
 - **Methodology:** Evaluated 10%, 25%, and 50% node churn on SIFT-100K and Transformer-384D with exact ground-truth alignment across initial, tombstone-healed, compacted, and full-rebuild graphs.
 - **Results Summary:**
   * **SIFT-100K (10% churn):** Healed = 0.9924 $\to$ Compacted = 0.9944 (+0.20 pp). Target $\le 0.20$ pp: **MET**.
@@ -78,7 +78,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
 - **Conclusion:** Strict RNG diversity degree replenishment completely eliminates the 0.88 pp degradation observed in Phase 6.2, maintaining recall parity across all churn rates up to 50%.
 
 ### 3.3 Artifact 3: Process Memory and Precision Breakdown Validation
-- **Artifact File:** [experiments/phase_6_3_process_memory_validation.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_process_memory_validation.json)
+- **Artifact File:** [experiments/phase_6_3_process_memory_validation.json](../experiments/phase_6_3_process_memory_validation.json)
 - **Dataset:** 100,000 vectors of SIFT-100K ($D=128$).
 - **Measurements via Windows PSAPI:**
   * **FP32 Baseline:** Index-owned: 78.47 MB | Process Working Set: 241.07 MB | Private Commit: 238.55 MB.
@@ -87,7 +87,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
   * **Retained FP32 Modes (SQ8+FP32 & SQ4+FP32):** Index-owned: 90.68 MB and 84.58 MB (both raw and compressed vector tables retained).
 
 ### 3.4 Artifact 4: Native Performance and Matched-Recall Curves
-- **Artifact File:** [experiments/phase_6_3_native_performance.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_native_performance.json)
+- **Artifact File:** [experiments/phase_6_3_native_performance.json](../experiments/phase_6_3_native_performance.json)
 - **Matched Recall Curves vs hnswlib:**
   * At $efSearch=16$: AdaptiveVec Recall = 0.9940 (6,437 QPS) vs hnswlib Recall = 0.9340 (27,733 QPS).
   * At $efSearch=48$: AdaptiveVec Recall = 0.9940 (5,788 QPS) vs hnswlib Recall = 0.9930 (11,577 QPS).
@@ -97,7 +97,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
   * Hardware cache analysis confirms that non-contiguous random memory accesses to 128D FP32 vectors during re-ranking incur L3 cache eviction and DRAM latency overhead, validating Pure SQ8 as the primary high-throughput engine.
 
 ### 3.5 Artifact 5: Full-Corpus Authentic 14-Step Lifecycle
-- **Artifact File:** [experiments/phase_6_3_full_corpus_lifecycle.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_full_corpus_lifecycle.json)
+- **Artifact File:** [experiments/phase_6_3_full_corpus_lifecycle.json](../experiments/phase_6_3_full_corpus_lifecycle.json)
 - **Dataset:** ALL 57,893 Transformer-384D sentence embeddings (`all-MiniLM-L6-v2`, Cosine space).
 - **Execution Log:**
   1. Corpus Loading: 57,893 384D vectors loaded.
@@ -116,7 +116,7 @@ Every tracked issue from [docs/phase_6_3_residual_issue_register.md](file:///c:/
   14. Lifecycle Verification: Zero dangling edges, zero orphaned nodes, 128.7 MB index memory.
 
 ### 3.6 Artifact 6: Final Integrated Acceptance Checklist
-- **Artifact File:** [experiments/phase_6_3_final_acceptance.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_3_final_acceptance.json)
+- **Artifact File:** [experiments/phase_6_3_final_acceptance.json](../experiments/phase_6_3_final_acceptance.json)
 - **Verdict:** `ACCEPTED_WITH_HONEST_LIMITATIONS`.
 - All 4 milestones verified and accepted. All 6 residual focus issues formally verified and closed.
 

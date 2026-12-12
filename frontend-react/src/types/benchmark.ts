@@ -3,17 +3,19 @@ export interface BenchmarkResult {
   configuration: string;
   n_samples: number;
   dim: number;
-  n_queries: number;
-  build_time_sec: number;
-  total_edges: number;
-  layer0_edges: number;
-  upper_layer_edges: number;
-  edge_change_pct: number;
-  build_speedup_pct: number;
-  memory_mb: number;
+  n_queries: number | null;
+  build_time_sec: number | null;
+  nominal_l0_quota?: number;
+  total_edges?: number;
+  layer0_edges?: number;
+  upper_layer_edges?: number;
+  edge_change_pct?: number;
+  build_speedup_pct: number | null;
+  memory_mb: number | null;
+  memory_scope?: string;
   recall_at_10: number;
   qps: number;
-  distance_evaluations_per_query: number;
+  distance_evaluations_per_query: number | null;
 }
 
 export interface BenchmarkDataFile {

@@ -166,7 +166,7 @@ In Milestone II, combining native SQ8 with the geometry-allocated graph yielded 
 **Answer:** **Yes.** `AutoCalibrator` uses a bounded candidate ladder combined with independent calibration/validation query splits and 1,000-sample bootstrap confidence intervals. Across memory-constrained, latency-constrained, and high-recall SLA regimes, the calibrator selected feasible configurations in 5.99 to 12.61 seconds, strictly meeting all SLA constraints without over-committing memory or under-delivering recall.
 
 ### Question 8: What are the definitive operational boundaries, failure modes and unsupported capabilities of AdaptiveVec?
-**Answer:** As detailed in [production_readiness_limitations.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/production_readiness_limitations.md):
+**Answer:** As detailed in [production_readiness_limitations.md](../docs/production_readiness_limitations.md):
 - **Data Distribution Boundary:** On synthetic uniform random data on a unit hypersphere, geometric variance vanishes, yielding zero advantage over uniform HNSW.
 - **Degree Skew Boundary:** Degree ratios $M_{\text{max}} / M_{\text{min}} > 4$ (or $M > 48$) create localized traversal bottlenecks.
 - **Churn Boundary:** Instantaneous deletions exceeding 80% of the corpus favor a full rebuild over dynamic healing.
@@ -189,17 +189,17 @@ In Milestone II, combining native SQ8 with the geometry-allocated graph yielded 
 ## 5. Artifact and Deliverable Manifest
 
 ### 5.1 Empirical JSON Artifacts (`experiments/`)
-- [phase_6_1_geometry_reproduction.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_geometry_reproduction.json)
-- [phase_6_1_quantization_memory_audit.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_quantization_memory_audit.json)
-- [phase_6_1_lifecycle_scalability.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_lifecycle_scalability.json)
-- [phase_6_1_concurrency_validation.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_concurrency_validation.json)
-- [phase_6_1_calibration_constraints.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_calibration_constraints.json)
-- [phase_6_1_integrated_demonstration.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_integrated_demonstration.json)
-- [phase_6_1_external_comparisons.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_external_comparisons.json)
+- [phase_6_1_geometry_reproduction.json](../experiments/phase_6_1_geometry_reproduction.json)
+- [phase_6_1_quantization_memory_audit.json](../experiments/phase_6_1_quantization_memory_audit.json)
+- [phase_6_1_lifecycle_scalability.json](../experiments/phase_6_1_lifecycle_scalability.json)
+- [phase_6_1_concurrency_validation.json](../experiments/phase_6_1_concurrency_validation.json)
+- [phase_6_1_calibration_constraints.json](../experiments/phase_6_1_calibration_constraints.json)
+- [phase_6_1_integrated_demonstration.json](../experiments/phase_6_1_integrated_demonstration.json)
+- [phase_6_1_external_comparisons.json](../experiments/phase_6_1_external_comparisons.json)
 
 ### 5.2 Documentation Deliverables (`docs/`)
-- [final_four_milestone_evidence.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/final_four_milestone_evidence.md)
-- [scientific_contribution_and_novelty.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/scientific_contribution_and_novelty.md)
-- [production_readiness_limitations.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/production_readiness_limitations.md)
-- [december_12_defense_evidence.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/december_12_defense_evidence.md)
-- [phase_6_1_final_report.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_1_final_report.md)
+- [final_four_milestone_evidence.md](../docs/final_four_milestone_evidence.md)
+- [scientific_contribution_and_novelty.md](../docs/scientific_contribution_and_novelty.md)
+- [production_readiness_limitations.md](../docs/production_readiness_limitations.md)
+- [december_12_defense_evidence.md](../docs/december_12_defense_evidence.md)
+- [phase_6_1_final_report.md](../experiments/phase_6_1_final_report.md)

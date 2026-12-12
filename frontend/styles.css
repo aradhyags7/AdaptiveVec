@@ -200,8 +200,9 @@ html, body {
    ========================================================================== */
 .stitch-app-shell {
   display: flex;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: var(--bg-deep);
   position: relative;
 }
@@ -378,6 +379,8 @@ html, body {
    ========================================================================== */
 .stitch-main-wrapper {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -404,6 +407,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -411,6 +415,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: none;
 }
 
 /* Topbar Chips & Pills */
@@ -574,6 +579,7 @@ html, body {
    ========================================================================== */
 .research-header-banner {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
@@ -581,7 +587,9 @@ html, body {
 }
 
 .header-banner-text {
-  flex: 1;
+  flex: 1 1 440px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .banner-sub-badge {
@@ -615,6 +623,7 @@ html, body {
 
 .banner-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -2983,3 +2992,95 @@ html, body {
   }
 }
 
+
+@media (max-width: 1100px) {
+  .hardware-chip { display: none; }
+
+  .overview-split-layout, .explorer-split-layout, .query-split-layout,
+  .bench-grid-2x2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi-grid-4, .corpus-meta-grid, .runner-tickers-grid,
+  .query-toolbar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .stitch-app-shell { flex-direction: column; }
+  .stitch-main-wrapper { height: auto; }
+
+  .stitch-sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    flex: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sidebar-header { padding: 8px 12px 4px; }
+  .sidebar-header .research-tag, .sidebar-footer, .nav-section-title { display: none; }
+
+  .sidebar-nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .nav-item { flex: none; white-space: nowrap; padding: 6px 8px; }
+  .nav-icon { flex: none; }
+
+  .stitch-topbar {
+    height: auto;
+    min-height: 40px;
+    padding: 5px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .topbar-left { flex: 1 1 200px; }
+  .topbar-right { flex-wrap: wrap; gap: 4px; }
+  .dropdown-chip { min-width: 0; max-width: 100%; }
+  .dropdown-chip .chip-text { overflow: hidden; text-overflow: ellipsis; }
+  .ready-chip, .user-avatar-pill, .topbar-search-btn .kbd-chip { display: none; }
+
+  .stitch-content-viewport { padding: 12px 12px 24px; }
+
+  .research-header-banner, .banner-actions, .editorial-actions, .editorial-pretitle,
+  .regime-header, .table-title-row, .dock-header, .dock-actions, .card-top-row,
+  .title-with-pill, .explorer-layer-strip, .layer-pill-group, .inspector-card-header,
+  .insp-stat-cell .v-row, .detail-line, .chart-caption-strip {
+    flex-wrap: wrap;
+  }
+
+  .overview-split-layout > *, .explorer-split-layout > *, .query-split-layout > *,
+  .bench-grid-2x2 > *, .kpi-grid-4 > *, .builder-grid > * {
+    min-width: 0;
+  }
+
+  .inspector-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inspector-neighbors-table-container { min-width: 0; overflow-x: auto; }
+  .inspector-card-header, .inspector-detail-list, .card-top-row { overflow-wrap: anywhere; }
+  .insp-stat-cell, .chart-caption-strip { min-width: 0; overflow-wrap: anywhere; }
+
+  .datasets-list-grid, .builder-grid, .construction-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline-cards-row, .telemetry-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .latency-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+  .stitch-modal-card { max-width: calc(100% - 24px); }
+}
+
+@media (max-width: 420px) {
+  .kpi-grid-4, .query-toolbar-grid, .inspector-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

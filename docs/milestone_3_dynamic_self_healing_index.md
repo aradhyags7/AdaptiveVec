@@ -39,8 +39,8 @@ AdaptiveVec introduces a comprehensive dynamic lifecycle subsystem:
 ---
 
 ## 4. Implementation Details
-- **Dynamic Deletion & Healing:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L2100-L2250) implements `mark_deleted(id, heal)`.
-- **Physical Compaction Engine:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L2349-L2480) implements `compact()`.
+- **Dynamic Deletion & Healing:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L2100-L2250) implements `mark_deleted(id, heal)`.
+- **Physical Compaction Engine:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L2349-L2480) implements `compact()`.
 - **Concurrency Safeguards:** Read-write lifecycle synchronization via `std::shared_mutex index_lifecycle_rw_mutex` ensures that searches proceed uninterrupted while compaction briefly acquires an exclusive lock.
 
 ---
@@ -63,7 +63,7 @@ Evaluated across 500 test queries under 10%, 25%, and 50% cumulative deletion ra
 | **Compaction Speedup vs. Rebuild** | **104.9× Faster** | **75.9× Faster** | **77.2× Faster** |
 | **Memory Reclaimed** | **2.47 MB** | **3.07 MB** | **4.07 MB** |
 
-Validation Artifact: [`experiments/phase_6_0_lifecycle_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_lifecycle_validation.json).
+Validation Artifact: [`experiments/phase_6_0_lifecycle_validation.json`](../experiments/phase_6_0_lifecycle_validation.json).
 
 ---
 

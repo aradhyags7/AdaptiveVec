@@ -30,10 +30,28 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Static Files Artifact
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend-react/package-lock.json
+
+      - name: Build React workbench
+        run: |
+          npm --prefix frontend-react ci
+          npm --prefix frontend-react run build -- --base=./
+
+      - name: Assemble Pages site
+        run: |
+          mkdir -p "$RUNNER_TEMP/adaptivevec-pages/workbench"
+          cp -a frontend/. "$RUNNER_TEMP/adaptivevec-pages/"
+          cp -a frontend-react/dist/. "$RUNNER_TEMP/adaptivevec-pages/workbench/"
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './frontend'
+          path: ${{ runner.temp }}/adaptivevec-pages
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -36,10 +36,10 @@ AdaptiveVec implements a two-tier hybrid quantization architecture:
 ---
 
 ## 4. Implementation Details
-- **Quantization Engine:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L350-L580) implements `ScalarQuantizer8` and `ScalarQuantizer4`.
+- **Quantization Engine:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L350-L580) implements `ScalarQuantizer8` and `ScalarQuantizer4`.
 - **SIMD Kernels:** AVX2 integer instructions (`_mm256_maddubs_epi16`, `_mm256_madd_epi16`, `_mm256_add_epi32`) compute dot products and L2 approximations directly on 8-bit registers.
 - **Sub-Byte Unpacking:** SQ4 utilizes 2D precomputed lookup tables to unpack nibble pairs with zero bit-shift branch penalties.
-- **Re-ranking Hot Path:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L2544-L2565) dynamically applies two-stage re-ranking when `policy.enable_rerank = true`.
+- **Re-ranking Hot Path:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L2544-L2565) dynamically applies two-stage re-ranking when `policy.enable_rerank = true`.
 
 ---
 
@@ -56,7 +56,7 @@ Evaluated across 500 test queries:
 
 *\*Note: Total memory in re-ranking mode includes both the quantized search buffer and the raw FP32 cache. In Pure Quantized Storage Mode (`keep_raw_vectors = false`), total memory is reduced to **4.33 MB** for SQ8 and **3.24 MB** for SQ4.*
 
-Validation Artifact: [`experiments/phase_6_0_quantization_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_quantization_validation.json).
+Validation Artifact: [`experiments/phase_6_0_quantization_validation.json`](../experiments/phase_6_0_quantization_validation.json).
 
 ---
 

@@ -8,14 +8,16 @@
 }
 
 .workspaceBar {
-  height: 40px;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 5px 12px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   user-select: none;
   z-index: 10;
 }
@@ -23,13 +25,17 @@
 .barLeft {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px 10px;
 }
 
 .barRight {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .barSep {
@@ -39,6 +45,8 @@
 
 .segmentedGroup {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   background: var(--bg-app);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
@@ -54,6 +62,7 @@
   border-radius: var(--radius-xs);
   transition: all 0.12s ease;
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .segBtn:hover {
@@ -103,7 +112,8 @@
 .stageGrid2 {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  min-height: 0;
   overflow: hidden;
   background: var(--bg-app);
 }
@@ -121,17 +131,34 @@
   display: flex;
   flex-direction: column;
   background: var(--canvas-bg);
-  overflow: hidden;
+  min-width: 0;
+  overflow-y: auto;
 }
 
 /* 2D Manifold Stage & Observatory */
 .manifoldContainer {
+  --manifold-degreeM-low: #917449;
+  --manifold-degreeM-high: #ffbf71;
+  --manifold-lid-low: #6d628c;
+  --manifold-lid-high: #d5b3ff;
+  --manifold-density-low: #437c81;
+  --manifold-density-high: #85e2db;
+
   flex: 1;
   display: flex;
   flex-direction: column;
   position: relative;
   background: var(--canvas-bg);
   overflow: hidden;
+}
+
+[data-theme="light"] .manifoldContainer {
+  --manifold-degreeM-low: #d1ab70;
+  --manifold-degreeM-high: #a0471c;
+  --manifold-lid-low: #ada0c9;
+  --manifold-lid-high: #684896;
+  --manifold-density-low: #90baba;
+  --manifold-density-high: #276d73;
 }
 
 .manifoldHeaderStrip {
@@ -145,6 +172,45 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-muted);
+}
+
+.manifoldLegend {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.manifoldLegend strong {
+  color: var(--text-primary);
+}
+
+.manifoldLegendKeys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+}
+
+.manifoldLegendKeys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.manifoldLegendDot {
+  flex: none;
+  border: 1px solid var(--border-emphasis);
+  border-radius: 50%;
 }
 
 .manifoldStage {
@@ -291,16 +357,19 @@
   flex-direction: column;
   background: var(--bg-card);
   overflow-y: auto;
+  min-width: 0;
 }
 
 .paneHeader {
-  height: 40px;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   background: var(--bg-card-subtle);
 }
 
@@ -320,6 +389,7 @@
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 5px var(--accent);
+  flex: none;
 }
 
 /* Scientific SVG Plot Area */
@@ -327,7 +397,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
   position: relative;
   background: var(--canvas-bg);
 }
@@ -338,6 +408,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-muted);
@@ -346,6 +418,7 @@
 
 .svgPlotContainer {
   flex: 1;
+  min-height: 230px;
   position: relative;
   padding: 16px 20px 8px 16px;
   display: flex;
@@ -372,7 +445,7 @@
 }
 
 .axisLabel {
-  fill: var(--text-muted);
+  fill: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 10px;
 }
@@ -508,10 +581,10 @@
   padding: 10px 16px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-card-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px 12px;
   min-height: 52px;
 }
 
@@ -554,8 +627,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 11px;
 }
+
+.gageTitle { display: inline-flex; align-items: center; gap: 6px; }
 
 .gageRows {
   display: flex;
@@ -596,7 +673,6 @@
 
 .gageFillSq8 {
   height: 100%;
-  width: 37.6%;
   background: var(--semantic-emerald);
   box-shadow: 0 0 8px rgba(107, 163, 126, 0.4);
   border-radius: 1px;
@@ -663,6 +739,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .blockBadge {
@@ -700,7 +778,7 @@
 
 .blockMetaGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-top: 4px;
   padding-top: 8px;
@@ -834,7 +912,7 @@
 .regimeWideGrid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 16px;
   padding: 20px;
   overflow-y: auto;
@@ -860,7 +938,8 @@
 .queryStageWrapper {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  min-height: 0;
   overflow: hidden;
   background: var(--bg-app);
 }
@@ -887,12 +966,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .playbackGroup {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .playbackBtn {
@@ -1015,6 +1097,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   padding: 8px 12px;
   background: var(--bg-card-subtle);
   border: 1px solid var(--border-subtle);
@@ -1047,8 +1131,7 @@
 .datasetMatrixStage {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: auto;
   background: var(--bg-app);
 }
@@ -1077,6 +1160,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .datasetQuadTitle {
@@ -1087,7 +1172,7 @@
 
 .datasetSpecGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   padding: 12px;
   background: var(--bg-app);
@@ -1110,6 +1195,7 @@
 }
 
 .specVal {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -1144,6 +1230,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -1162,7 +1250,7 @@
 
 .figuresGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -1292,7 +1380,7 @@
 
 .scaleGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -1304,6 +1392,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .scaleCardActive {
@@ -1315,6 +1405,57 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.regimeCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 12px;
+}
+
+.benchmarkPointControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 12px 8px;
+}
+
+.benchmarkContext { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-width: 1100px) {
+  .benchmarkContext { display: none; }
+  .plotFooterHud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .stageGrid2, .queryStageWrapper, .datasetMatrixStage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+
+  .panePrimary, .paneSecondary, .queryLeftPane, .queryRightPane {
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .scaleContainer, .figuresContainer, .regimeWideGrid, .datasetQuad { padding: 12px; }
+  .gageRowItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+  .gageLabel, .gageValue { width: auto; }
+  .gageTrack { grid-column: 1 / -1; grid-row: 2; }
+  .plotFooterHud { overflow-wrap: anywhere; }
+  .svgPlotContainer { min-height: 0; flex: none; padding: 10px 10px 4px; }
+  .svgPlot { height: auto; }
+  .axisLabel, .axisTitle { font-size: 13px; }
+
+  .manifoldContainer { overflow-y: auto; }
+  .manifoldStage { min-height: 230px; }
+  .manifoldHeaderStrip, .manifoldFooterHud { height: auto; flex: none; flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+  .manifoldLegend { padding: 8px 12px; }
+  .manifoldHudGroup { flex-wrap: wrap; gap: 4px 12px; }
+  .figureModalOverlay { padding: 12px; }
 }
 
 .scaleMetricsTable {

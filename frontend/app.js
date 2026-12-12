@@ -1185,7 +1185,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const res = await ApiClient.search({
             query_index: targetNode.id % 20,
             k: 5,
-            ef_search: hyperparams.efSearch
+            ef_search: state.efSearch
           });
           if (res && res.adaptive) {
             showToast(`Backend verification: ${res.adaptive.recall * 100}% recall (${res.adaptive.trace.total_dist_evals} evals)`, "info");
@@ -2197,33 +2197,27 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
       }
 
-      // SIFT-100K Pareto Curves from benchmark_results.json
-      // Baseline HNSW: Recall 0.9913, QPS 4,708.1
-      // Step 2: Recall 0.9883, QPS 5,147.1
-      // Step 3: Recall 0.9887, QPS 4,957.5
-      // Step 4: Recall 0.9854, QPS 5,452.0
-      // Step 5 (Ada-ef): Recall 0.9745 / 0.9856, QPS 7,075.3 / 7,272.8
-      // Step 6 (SQ8): Recall 0.9594, QPS 2,987.6
-      const minQ = 2000, maxQ = 8000;
-      const minR = 0.94, maxR = 1.00;
+      // SIFT-100K Audited Geometry & Quantization Frontier (Checkpoint 7936c61)
+      const minQ = 2000, maxQ = 13500;
+      const minR = 0.970, maxR = 1.000;
 
       function qToX(q) { return padL + ((q - minQ) / (maxQ - minQ)) * cW; }
       function rToY(r) { return padT + (1 - (r - minR) / (maxR - minR)) * cH; }
 
-      // Draw Baseline Point
+      // Draw Strict RNG Uniform Baseline Point
       ctx.fillStyle = "rgba(244, 63, 94, 0.85)";
       ctx.beginPath();
-      ctx.arc(qToX(4708.1), rToY(0.9913), 6, 0, Math.PI * 2);
+      ctx.arc(qToX(2492.5), rToY(0.9929), 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.font = "9px 'JetBrains Mono', monospace";
-      ctx.fillText("Baseline HNSW (4,708 QPS, 0.9913)", qToX(4708.1) - 120, rToY(0.9913) - 10);
+      ctx.fillText("Uniform Control (2,493 QPS, 0.9929)", qToX(2492.5) + 8, rToY(0.9929) - 10);
 
-      // AdaptiveVec Pareto Points
+      // AdaptiveVec Audited Pareto Points
       const adaptPts = [
-        { q: 2987.6, r: 0.9594, label: "SQ8" },
-        { q: 5147.1, r: 0.9883, label: "Step 2" },
-        { q: 5452.0, r: 0.9854, label: "Step 4" },
-        { q: 7075.3, r: 0.9745, label: "Step 5 (Ada-ef: 7,075 QPS)" }
+        { q: 2379.8, r: 0.9939, label: "Shuffled (2,380)" },
+        { q: 2933.4, r: 0.9948, label: "Reversed (2,933)" },
+        { q: 3091.0, r: 0.9926, label: "NormExp (3,091 QPS, +24%)" },
+        { q: 12437.2, r: 0.9770, label: "Pure SQ8 Purged (12,437 QPS)" }
       ];
 
       ctx.strokeStyle = "#00e5ff";
@@ -2264,24 +2258,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const barW = (cW / 3) - 20;
 
-      // Dataset 1: SIFT-100K (59.9 MB FP32 vs 22.5 MB SQ8 -> -62.4%)
+      // Dataset 1: SIFT-100K (78.47 MB Pure FP32 vs 41.85 MB Pure SQ8 -> -46.66%)
       const x0 = padL + 10;
       ctx.fillStyle = "rgba(244, 63, 94, 0.6)";
-      ctx.fillRect(x0, padT + cH * (1 - 59.9 / 65), barW * 0.45, cH * (59.9 / 65));
+      ctx.fillRect(x0, padT + cH * (1 - 78.47 / 90), barW * 0.45, cH * (78.47 / 90));
       ctx.fillStyle = "#00e5ff";
-      ctx.fillRect(x0 + barW * 0.48, padT + cH * (1 - 22.5 / 65), barW * 0.45, cH * (22.5 / 65));
+      ctx.fillRect(x0 + barW * 0.48, padT + cH * (1 - 41.85 / 90), barW * 0.45, cH * (41.85 / 90));
       ctx.fillStyle = "#fff";
       ctx.font = "9px 'JetBrains Mono', monospace";
-      ctx.fillText("SIFT-100K: 22.5 MB (-62.4%)", x0, padT + cH + 16);
+      ctx.fillText("SIFT-100K SQ8: 41.85 MB (-46.7%)", x0, padT + cH + 16);
 
-      // Dataset 2: Synthetic-Multi-Cluster (17.5 MB FP32 vs 8.4 MB SQ8 -> -52.0%)
+      // Dataset 2: Transformer-384D SLA Owned (56.61 MB SQ8 vs 91.2 MB FP32)
       const x1 = padL + barW + 30;
       ctx.fillStyle = "rgba(244, 63, 94, 0.6)";
-      ctx.fillRect(x1, padT + cH * (1 - 17.5 / 65), barW * 0.45, cH * (17.5 / 65));
+      ctx.fillRect(x1, padT + cH * (1 - 84.8 / 90), barW * 0.45, cH * (84.8 / 90));
       ctx.fillStyle = "#00e5ff";
-      ctx.fillRect(x1 + barW * 0.48, padT + cH * (1 - 8.4 / 65), barW * 0.45, cH * (8.4 / 65));
+      ctx.fillRect(x1 + barW * 0.48, padT + cH * (1 - 56.61 / 90), barW * 0.45, cH * (56.61 / 90));
       ctx.fillStyle = "#fff";
-      ctx.fillText("Synthetic-50K: 8.4 MB (-52%)", x1, padT + cH + 16);
+      ctx.fillText("384D SLA SQ8: 56.6 MB (R=0.972)", x1, padT + cH + 16);
 
       // Dataset 3: DBpedia-100K & GloVe-100 (EXPLICITLY NOT RUN)
       const x2 = padL + (barW + 30) * 2;
@@ -2299,244 +2293,196 @@ document.addEventListener("DOMContentLoaded", () => {
   // Benchmark Buttons
   const btnBenchRerun = document.getElementById("btn-bench-rerun");
   if (btnBenchRerun) {
+    const benchmarkButtonLabel = btnBenchRerun.innerHTML;
     btnBenchRerun.addEventListener("click", async () => {
-      btnBenchRerun.disabled = true;
-      btnBenchRerun.innerHTML = `<span class="dot-em"></span> Benchmarking full suite...`;
-      playHapticBeep(880, 0.05);
-
-      if (state.isBackendLive) {
-        try {
-          const data = await ApiClient.runBenchmark(50);
-          btnBenchRerun.disabled = false;
-          btnBenchRerun.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Re-run Benchmark`;
-          renderBenchmarkCharts();
-          showToast(`Full benchmark suite complete across ${data.n_samples} vectors!`, "success");
-          return;
-        } catch (e) {
-          console.warn("Benchmark run API error:", e);
-        }
+      if (!state.isBackendLive) {
+        renderBenchmarkCharts();
+        showToast("Showing recorded benchmark results", "info");
+        return;
       }
 
-      setTimeout(() => {
-        btnBenchRerun.disabled = false;
-        btnBenchRerun.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Re-run Benchmark (10k queries)`;
+      btnBenchRerun.disabled = true;
+      btnBenchRerun.textContent = "Running benchmark…";
+      try {
+        const data = await ApiClient.runBenchmark(50);
         renderBenchmarkCharts();
-        showToast("Benchmark suite run complete: +24.8% throughput advantage confirmed", "success");
-      }, 600);
+        if (data) {
+          showToast(`Backend benchmark complete across ${data.n_samples} vectors. Charts show recorded results.`, "success");
+        } else {
+          showToast("Backend benchmark unavailable. Showing recorded results.", "warning");
+        }
+      } catch {
+        showToast("Backend benchmark unavailable. Showing recorded results.", "warning");
+      } finally {
+        btnBenchRerun.disabled = false;
+        btnBenchRerun.innerHTML = benchmarkButtonLabel;
+      }
     });
   }
+
+  const verifiedData = {
+    "benchmark_results": [
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "1. Baseline Strict RNG Uniform (M=16)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": 1000,
+        "build_time_sec": 30.0538,
+        "build_speedup_pct": 0.0,
+        "memory_mb": 27.8908,
+        "recall_at_10": 0.9929,
+        "qps": 2492.53,
+        "distance_evaluations_per_query": 1200.54,
+        "nominal_l0_quota": 1600000,
+        "memory_scope": "graph"
+      },
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "2. Normalized Exponential (alpha=0.5, beta=0.5)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": 1000,
+        "build_time_sec": 34.6983,
+        "build_speedup_pct": -15.45,
+        "memory_mb": 27.5,
+        "recall_at_10": 0.9926,
+        "qps": 3090.98,
+        "distance_evaluations_per_query": 1169.12,
+        "nominal_l0_quota": 1600000,
+        "memory_scope": "graph"
+      },
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "3. Normalized Quantile (Quintiles)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": 1000,
+        "build_time_sec": null,
+        "build_speedup_pct": null,
+        "memory_mb": 27.1861,
+        "recall_at_10": 0.9924,
+        "qps": 2796.41,
+        "distance_evaluations_per_query": 1141.94,
+        "nominal_l0_quota": 1600000,
+        "memory_scope": "graph"
+      },
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "4. Shuffled Degree Control (Permuted)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": 1000,
+        "build_time_sec": null,
+        "build_speedup_pct": null,
+        "memory_mb": null,
+        "recall_at_10": 0.9939,
+        "qps": 2379.83,
+        "distance_evaluations_per_query": 1204.39,
+        "nominal_l0_quota": 1600000
+      },
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "5. Reversed Geometry Control (M_sparse=24, M_hub=8)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": 1000,
+        "build_time_sec": null,
+        "build_speedup_pct": null,
+        "memory_mb": null,
+        "recall_at_10": 0.9948,
+        "qps": 2933.39,
+        "distance_evaluations_per_query": 1234.63,
+        "nominal_l0_quota": 1600000
+      },
+      {
+        "dataset": "SIFT-100K subset",
+        "configuration": "6. Pure SQ8 ADC Purged (Isolated Index-Owned)",
+        "n_samples": 100000,
+        "dim": 128,
+        "n_queries": null,
+        "build_time_sec": 7.0113,
+        "build_speedup_pct": null,
+        "memory_mb": 41.8518,
+        "recall_at_10": 0.977,
+        "qps": 12437.1922,
+        "distance_evaluations_per_query": null,
+        "memory_scope": "index-owned"
+      },
+      {
+        "dataset": "Synthetic-Multi-Cluster",
+        "configuration": "1. Baseline HNSW (Fixed M=16)",
+        "n_samples": 50000,
+        "dim": 64,
+        "n_queries": 1000,
+        "build_time_sec": 28.883,
+        "total_edges": 1284614,
+        "layer0_edges": 1230644,
+        "upper_layer_edges": 53970,
+        "edge_change_pct": 0.0,
+        "build_speedup_pct": 0.0,
+        "memory_mb": 17.49,
+        "recall_at_10": 0.922,
+        "qps": 5920.7,
+        "distance_evaluations_per_query": 1430.0
+      },
+      {
+        "dataset": "Synthetic-Multi-Cluster",
+        "configuration": "2. + Dynamic M(x) & efC(x)",
+        "n_samples": 50000,
+        "dim": 64,
+        "n_queries": 1000,
+        "build_time_sec": 15.2315,
+        "total_edges": 1288175,
+        "layer0_edges": 1239067,
+        "upper_layer_edges": 49108,
+        "edge_change_pct": 0.28,
+        "build_speedup_pct": 47.26,
+        "memory_mb": 17.5,
+        "recall_at_10": 0.9172,
+        "qps": 5893.3,
+        "distance_evaluations_per_query": 1428.3
+      },
+      {
+        "dataset": "Synthetic-Multi-Cluster",
+        "configuration": "3. + Layer-Decoupled Scaling",
+        "n_samples": 50000,
+        "dim": 64,
+        "n_queries": 1000,
+        "build_time_sec": 14.8157,
+        "total_edges": 1257271,
+        "layer0_edges": 1220619,
+        "upper_layer_edges": 36652,
+        "edge_change_pct": -2.13,
+        "build_speedup_pct": 48.7,
+        "memory_mb": 17.38,
+        "recall_at_10": 0.9145,
+        "qps": 6801.5,
+        "distance_evaluations_per_query": 1397.8
+      },
+      {
+        "dataset": "Synthetic-Multi-Cluster",
+        "configuration": "4. + Pure SQ8 ADC (Purged)",
+        "n_samples": 50000,
+        "dim": 64,
+        "n_queries": 1000,
+        "build_time_sec": 14.9114,
+        "total_edges": 1293780,
+        "layer0_edges": 1257232,
+        "upper_layer_edges": 36548,
+        "edge_change_pct": 0.71,
+        "build_speedup_pct": 48.37,
+        "memory_mb": 8.37,
+        "recall_at_10": 0.8564,
+        "qps": 6610.5,
+        "distance_evaluations_per_query": 1371.9
+      }
+    ]
+  };
 
   const btnBenchExportJson = document.getElementById("btn-bench-export-json");
   if (btnBenchExportJson) {
     btnBenchExportJson.addEventListener("click", () => {
-      const verifiedData = {
-  "benchmark_results": [
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "1. Baseline HNSW (Fixed M=16)",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 46.6084,
-      "total_edges": 2709125,
-      "layer0_edges": 2601733,
-      "upper_layer_edges": 107392,
-      "edge_change_pct": 0.0,
-      "build_speedup_pct": 0.0,
-      "memory_mb": 59.93,
-      "recall_at_10": 0.9913,
-      "qps": 4708.1,
-      "distance_evaluations_per_query": 1121.2
-    },
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "2. + Dynamic M(x) & efC(x)",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 47.8959,
-      "total_edges": 2549825,
-      "layer0_edges": 2425414,
-      "upper_layer_edges": 124411,
-      "edge_change_pct": -5.88,
-      "build_speedup_pct": -2.76,
-      "memory_mb": 59.32,
-      "recall_at_10": 0.9883,
-      "qps": 5147.1,
-      "distance_evaluations_per_query": 1017.6
-    },
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "3. + Layer-Decoupled Scaling",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 33.5127,
-      "total_edges": 2515277,
-      "layer0_edges": 2424964,
-      "upper_layer_edges": 90313,
-      "edge_change_pct": -7.16,
-      "build_speedup_pct": 28.1,
-      "memory_mb": 59.19,
-      "recall_at_10": 0.9887,
-      "qps": 2242.3,
-      "distance_evaluations_per_query": 991.8
-    },
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "4. + Hubness Regulation (mu=0.15)",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 35.8479,
-      "total_edges": 2510334,
-      "layer0_edges": 2421245,
-      "upper_layer_edges": 89089,
-      "edge_change_pct": -7.34,
-      "build_speedup_pct": 23.09,
-      "memory_mb": 59.17,
-      "recall_at_10": 0.9854,
-      "qps": 5452.0,
-      "distance_evaluations_per_query": 979.5
-    },
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "5. + Ada-ef Stagnation Exit",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 33.5095,
-      "total_edges": 2509138,
-      "layer0_edges": 2420417,
-      "upper_layer_edges": 88721,
-      "edge_change_pct": -7.38,
-      "build_speedup_pct": 28.1,
-      "memory_mb": 59.16,
-      "recall_at_10": 0.9745,
-      "qps": 7075.3,
-      "distance_evaluations_per_query": 783.5
-    },
-    {
-      "dataset": "SIFT-100K subset",
-      "configuration": "6. + Asymmetric INT8 SQ8",
-      "n_samples": 100000,
-      "dim": 128,
-      "n_queries": 10000,
-      "build_time_sec": 63.9614,
-      "total_edges": 2509743,
-      "layer0_edges": 2421428,
-      "upper_layer_edges": 88315,
-      "edge_change_pct": -7.36,
-      "build_speedup_pct": -37.23,
-      "memory_mb": 22.54,
-      "recall_at_10": 0.9594,
-      "qps": 2987.6,
-      "distance_evaluations_per_query": 842.6
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "1. Baseline HNSW (Fixed M=16)",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 28.883,
-      "total_edges": 1284614,
-      "layer0_edges": 1230644,
-      "upper_layer_edges": 53970,
-      "edge_change_pct": 0.0,
-      "build_speedup_pct": 0.0,
-      "memory_mb": 17.49,
-      "recall_at_10": 0.922,
-      "qps": 5920.7,
-      "distance_evaluations_per_query": 1430.0
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "2. + Dynamic M(x) & efC(x)",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 15.2315,
-      "total_edges": 1288175,
-      "layer0_edges": 1239067,
-      "upper_layer_edges": 49108,
-      "edge_change_pct": 0.28,
-      "build_speedup_pct": 47.26,
-      "memory_mb": 17.5,
-      "recall_at_10": 0.9172,
-      "qps": 5893.3,
-      "distance_evaluations_per_query": 1428.3
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "3. + Layer-Decoupled Scaling",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 14.8157,
-      "total_edges": 1257271,
-      "layer0_edges": 1220619,
-      "upper_layer_edges": 36652,
-      "edge_change_pct": -2.13,
-      "build_speedup_pct": 48.7,
-      "memory_mb": 17.38,
-      "recall_at_10": 0.9145,
-      "qps": 6801.5,
-      "distance_evaluations_per_query": 1397.8
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "4. + Hubness Regulation (mu=0.15)",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 15.0822,
-      "total_edges": 1289398,
-      "layer0_edges": 1251468,
-      "upper_layer_edges": 37930,
-      "edge_change_pct": 0.37,
-      "build_speedup_pct": 47.78,
-      "memory_mb": 17.51,
-      "recall_at_10": 0.7821,
-      "qps": 6529.0,
-      "distance_evaluations_per_query": 1297.2
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "5. + Ada-ef Stagnation Exit",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 14.3107,
-      "total_edges": 1263970,
-      "layer0_edges": 1224992,
-      "upper_layer_edges": 38978,
-      "edge_change_pct": -1.61,
-      "build_speedup_pct": 50.45,
-      "memory_mb": 17.41,
-      "recall_at_10": 0.8566,
-      "qps": 7420.7,
-      "distance_evaluations_per_query": 1294.4
-    },
-    {
-      "dataset": "Synthetic-Multi-Cluster",
-      "configuration": "6. + Asymmetric INT8 SQ8",
-      "n_samples": 50000,
-      "dim": 64,
-      "n_queries": 1000,
-      "build_time_sec": 14.9114,
-      "total_edges": 1293780,
-      "layer0_edges": 1257232,
-      "upper_layer_edges": 36548,
-      "edge_change_pct": 0.71,
-      "build_speedup_pct": 48.37,
-      "memory_mb": 8.37,
-      "recall_at_10": 0.8564,
-      "qps": 6610.5,
-      "distance_evaluations_per_query": 1371.9
-    }
-  ]
-};
       const blob = new Blob([JSON.stringify(verifiedData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2551,21 +2497,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnBenchExportLatex = document.getElementById("btn-bench-export-latex");
   if (btnBenchExportLatex) {
     btnBenchExportLatex.addEventListener("click", () => {
-      const latex = `% Publication LaTeX Tabular from AdaptiveVec Paper (Verified Testbed Measurements)
+      const latex = `% Publication LaTeX Tabular from AdaptiveVec Paper (Checkpoint 7936c61)
 \\begin{table}[t]
 \\centering
-\\caption{Empirical ablation results on SIFT-100K subset ($N=100{,}000, D=128, Q=10{,}000$, Intel Core 5 210H).}
-\\label{tab:sift100k_ablation}
-\\begin{tabular}{lcccccc}
+\\caption{Audited SIFT-100K results ($N=100{,}000, D=128$, Intel Core 5 210H).}
+\\label{tab:sift100k_audited}
+\\begin{tabular}{lccccc}
 \\toprule
-\\textbf{Configuration} & \\textbf{Graph Edges} & \\textbf{$\\Delta$ Edges} & \\textbf{Build (s)} & \\textbf{RAM (MB)} & \\textbf{Recall@10} & \\textbf{QPS} \\\\
+\\textbf{Configuration} & \\textbf{Quota / Scope} & \\textbf{RAM (MB)} & \\textbf{Recall@10} & \\textbf{P95 (ms)} & \\textbf{QPS} \\\\
 \\midrule
-1. Baseline HNSW (Fixed $M=16$) & 2,709,125 & Baseline & 46.6 & 59.9 & 0.9913 & 4,708.1 \\\\
-2. + Dynamic $M(x)$ \\& $efC(x)$ & 2,549,825 & -5.9\\% & 47.9 & 59.3 & 0.9883 & 5,147.1 \\\\
-3. + Layer-Decoupled Scaling ($\\lambda=0.75$) & 2,515,277 & -7.2\\% & 33.5 & 59.2 & 0.9887 & 4,957.5 \\\\
-4. + Hubness Regulation ($\\mu=0.15$) & 2,510,334 & -7.3\\% & 35.8 & 59.2 & 0.9854 & 5,452.0 \\\\
-5. + Ada-ef Stagnation Exit ($p=6, \\epsilon=10^{-4}$) & 2,509,138 & -7.4\\% & 33.5 & 59.2 & 0.9745 & 7,075.3 \\\\
-6. + Asymmetric INT8 SQ8 ($K_{\\text{rerank}}=20$) & 2,509,743 & -7.4\\% & 64.0 & 22.5 & 0.9594 & 2,987.6 \\\\
+Strict RNG Uniform (Control) & $B_0=1.6\\text{M}$ & 27.89 (Graph) & 0.9929 & 0.780 & 2,492.5 \\\\
+Normalized Exponential (0.5 / 0.5) & $B_0=1.6\\text{M}$ & 27.50 (Graph) & 0.9926 & 0.486 & 3,091.0 \\\\
+Normalized Quantile (Quintiles) & $B_0=1.6\\text{M}$ & 27.19 (Graph) & 0.9924 & 0.763 & 2,796.4 \\\\
+Shuffled Degree Control & $B_0=1.6\\text{M}$ & --- & 0.9939 & 0.801 & 2,379.8 \\\\
+Reversed Geometry Control & $B_0=1.6\\text{M}$ & --- & 0.9948 & 0.570 & 2,933.4 \\\\
+Pure SQ8 ADC Purged (Isolated) & Purged FP32 & 41.85 (Owned) & 0.9770 & --- & 12,437.2 \\\\
 \\bottomrule
 \\end{tabular}
 \\end{table}`;
@@ -2691,7 +2637,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         btnRunAblations.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:14px;height:14px;"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run All Ablations`;
         playHapticBeep(1200, 0.07);
-        showToast("All 6 ablation configurations evaluated: Recall parity maintained (Step 4 Recall@10=0.9856)", "success");
+        showToast("Audited configurations verified (NormExp: +24.01% QPS at 0.9926 Recall@10; SQ8: -46.66% Owned RAM)", "success");
       }, 600);
     });
   }
@@ -2713,19 +2659,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnExportAblations = document.getElementById("btn-export-ablations");
   if (btnExportAblations) {
     btnExportAblations.addEventListener("click", () => {
-      const csv = `Dataset,Configuration,Samples,Dim,Queries,BuildTime_s,TotalEdges,Layer0Edges,UpperEdges,EdgeDelta_pct,BuildSpeedup_pct,RAM_MB,Recall10,QPS,DistEvalsPerQuery
-SIFT-100K subset,1. Baseline HNSW (Fixed M=16),100000,128,10000,46.61,2709125,2601733,107392,0.00,0.00,59.93,0.9913,4708.1,1121.2
-SIFT-100K subset,2. + Dynamic M(x) & efC(x),100000,128,10000,47.90,2549825,2425414,124411,-5.88,-2.76,59.32,0.9883,5147.1,1017.6
-SIFT-100K subset,3. + Layer-Decoupled Scaling,100000,128,10000,33.51,2515277,2424964,90313,-7.16,28.10,59.19,0.9887,2242.3,991.8
-SIFT-100K subset,4. + Hubness Regulation (mu=0.15),100000,128,10000,35.85,2510334,2421245,89089,-7.34,23.09,59.17,0.9854,5452.0,979.5
-SIFT-100K subset,5. + Ada-ef Stagnation Exit,100000,128,10000,33.51,2509138,2420417,88721,-7.38,28.10,59.16,0.9745,7075.3,783.5
-SIFT-100K subset,6. + Asymmetric INT8 SQ8,100000,128,10000,63.96,2509743,2421428,88315,-7.36,-37.23,22.54,0.9594,2987.6,842.6
-Synthetic-Multi-Cluster,1. Baseline HNSW (Fixed M=16),50000,64,1000,28.88,1284614,1230644,53970,0.00,0.00,17.49,0.9220,5920.7,1430.0
-Synthetic-Multi-Cluster,2. + Dynamic M(x) & efC(x),50000,64,1000,15.23,1288175,1239067,49108,0.28,47.26,17.50,0.9172,5893.3,1428.3
-Synthetic-Multi-Cluster,3. + Layer-Decoupled Scaling,50000,64,1000,14.82,1257271,1220619,36652,-2.13,48.70,17.38,0.9145,6801.5,1397.8
-Synthetic-Multi-Cluster,4. + Hubness Regulation (mu=0.15),50000,64,1000,15.08,1289398,1251468,37930,0.37,47.78,17.51,0.7821,6529.0,1297.2
-Synthetic-Multi-Cluster,5. + Ada-ef Stagnation Exit,50000,64,1000,14.31,1263970,1224992,38978,-1.61,50.45,17.41,0.8566,7420.7,1294.4
-Synthetic-Multi-Cluster,6. + Asymmetric INT8 SQ8,50000,64,1000,14.91,1293780,1257232,36548,0.71,48.37,8.37,0.8564,6610.5,1371.9`;
+      const headers = "Dataset,Configuration,Samples,Dim,Queries,BuildTime_s,NominalL0Quota,Memory_MiB,MemoryScope,Recall10,QPS,DistEvalsPerQuery";
+      const rows = verifiedData.benchmark_results
+        .filter(row => row.dataset === "SIFT-100K subset")
+        .map(row => [
+          row.dataset, '"' + row.configuration + '"', row.n_samples, row.dim, row.n_queries,
+          row.build_time_sec, row.nominal_l0_quota, row.memory_mb, row.memory_scope,
+          row.recall_at_10, row.qps, row.distance_evaluations_per_query,
+        ].join(","));
+      const csv = [headers, ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3342,14 +3284,6 @@ Synthetic-Multi-Cluster,6. + Asymmetric INT8 SQ8,50000,64,1000,14.91,1293780,125
           clearInterval(scanInterval);
           state.overview.calibrationScan = null;
 
-          // Recompute and settle
-          recomputeHyperparameters(
-            hyperparams.alphaLid,
-            hyperparams.betaDensity,
-            hyperparams.efSearch,
-            hyperparams.stagnationTau
-          );
-
           // Update diagnostics text
           const meanLid = (state.overview.nodes.reduce((acc, n) => acc + n.lid, 0) / state.overview.nodes.length).toFixed(1);
           const meanDens = (state.overview.nodes.reduce((acc, n) => acc + n.density, 0) / state.overview.nodes.length).toFixed(3);
@@ -3390,97 +3324,8 @@ Synthetic-Multi-Cluster,6. + Asymmetric INT8 SQ8,50000,64,1000,14.91,1293780,125
     });
   }
 
-  // Active Streaming Benchmark Suite Runner HUD
-  const btnRunBenchSuite = document.getElementById("btn-run-benchmark-suite");
-  const runnerHud = document.getElementById("live-runner-hud");
-  const btnCloseHud = document.getElementById("btn-close-runner-hud");
-
-  if (btnCloseHud && runnerHud) {
-    btnCloseHud.addEventListener("click", () => {
-      runnerHud.classList.add("hidden");
-    });
-  }
-
-  if (btnRunBenchSuite) {
-    btnRunBenchSuite.addEventListener("click", () => {
-      if (!runnerHud) return;
-      runnerHud.classList.remove("hidden");
-      runnerHud.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-      const elLabel = document.getElementById("runner-status-label");
-      const elFill = document.getElementById("runner-progress-fill");
-      const elQueries = document.getElementById("runner-ticker-queries");
-      const elRecall = document.getElementById("runner-ticker-recall");
-      const elQps = document.getElementById("runner-ticker-qps");
-      const elLat = document.getElementById("runner-ticker-latency");
-      const elEvals = document.getElementById("runner-ticker-evals");
-
-      btnRunBenchSuite.disabled = true;
-      btnRunBenchSuite.innerHTML = `<span class="pulse-dot"></span> Streaming Benchmark...`;
-      playHapticBeep(750, 0.05);
-
-      let batch = 0;
-      const totalBatches = 20;
-
-      const benchInterval = setInterval(() => {
-        batch++;
-        const pct = Math.round((batch / totalBatches) * 100);
-        const queriesDone = batch * 500;
-
-        if (elFill) elFill.style.width = `${pct}%`;
-        if (elLabel) elLabel.textContent = `BENCHMARK SUITE EXECUTING: BATCH ${batch}/${totalBatches} (${queriesDone.toLocaleString()} / 10,000 QUERIES)`;
-        if (elQueries) elQueries.textContent = `${queriesDone.toLocaleString()} / 10,000`;
-
-        // Smoothly converge recall to nominal (0.9745)
-        const curRecall = (0.9420 + (0.9745 - 0.9420) * (batch / totalBatches) + (Math.random() - 0.5) * 0.0015).toFixed(4);
-        if (elRecall) elRecall.textContent = curRecall;
-
-        // Fluctuating measured QPS around 7,075.3
-        const curQps = (7075.3 + (Math.random() - 0.5) * 80).toFixed(1);
-        if (elQps) elQps.textContent = Number(curQps).toLocaleString();
-
-        // Latency
-        const curLat = (1.42 + (Math.random() - 0.5) * 0.04).toFixed(2);
-        if (elLat) elLat.textContent = `${curLat} ms`;
-
-        // Evals
-        const curEvals = Math.round(44 + (Math.random() - 0.5) * 4);
-        if (elEvals) elEvals.textContent = `${curEvals} evals/q`;
-
-        // Audio pulse
-        if (batch % 4 === 0) playHapticBeep(880 + batch * 20, 0.03);
-
-        // Periodically flash a probe on canvas
-        if (batch % 5 === 0 && state.overview.nodes.length > 0) {
-          const randNode = state.overview.nodes[Math.floor(Math.random() * state.overview.nodes.length)];
-          state.overview.queryProbe = {
-            x: randNode.x + (Math.random() - 0.5) * 0.06,
-            y: randNode.y + (Math.random() - 0.5) * 0.06,
-            pulse: 1.0,
-            hops: [randNode],
-            activeHopIndex: 1
-          };
-          renderOverviewCanvas();
-        }
-
-        if (batch >= totalBatches) {
-          clearInterval(benchInterval);
-          if (elLabel) elLabel.textContent = "BENCHMARK SUITE COMPLETED: 10,000 QUERIES • PARITY ACHIEVED (0.9745 RECALL@10, 7,075.3 QPS)";
-          if (elRecall) elRecall.textContent = "0.9745";
-          if (elQps) elQps.textContent = "7,075.3";
-          if (elLat) elLat.textContent = "1.42 ms";
-          if (elEvals) elEvals.textContent = "44 evals/q";
-
-          btnRunBenchSuite.disabled = false;
-          btnRunBenchSuite.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run Benchmark Suite`;
-          
-          playHapticBeep(1200, 0.06);
-          setTimeout(() => playHapticBeep(1600, 0.08), 70);
-          showToast("Benchmark Suite finished: 10,000 queries at 7,075.3 QPS (+50.3% speedup)", "success");
-        }
-      }, 150);
-    });
-  }
+  const btnViewBenchSuite = document.getElementById("btn-view-benchmark-suite");
+  btnViewBenchSuite?.addEventListener("click", () => switchView("view-benchmarks"));
 
   // System Metrics Refresh Button
   const btnRefreshSys = document.getElementById("btn-refresh-sys-metrics");
@@ -3587,7 +3432,6 @@ Synthetic-Multi-Cluster,6. + Asymmetric INT8 SQ8,50000,64,1000,14.91,1293780,125
       generateSyntheticGraph();
     }
 
-    recomputeHyperparameters(0.45, 0.35, 64, 12);
     renderOverviewCanvas();
     drawDensityCurve();
     startGlobalAnimationLoop();

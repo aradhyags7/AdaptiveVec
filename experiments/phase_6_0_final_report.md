@@ -47,19 +47,19 @@ All native C++ tests (12/12) and Python unit tests (34/34) pass cleanly. All 7 v
 
 ### 2.1 Milestone I: Geometry-Aware Graph Intelligence
 - **Finding:** Under exact budget normalization ($\sum M_i(0) \equiv B_0$), geometric edge allocation provides a genuine, reproducible $+15.4\%$ throughput boost and $-42\%$ P95 latency drop on SIFT-500K.
-- **Artifact:** [`experiments/phase_6_0_geometry_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_geometry_validation.json).
+- **Artifact:** [`experiments/phase_6_0_geometry_validation.json`](../experiments/phase_6_0_geometry_validation.json).
 
 ### 2.2 Milestone II: Resource-Efficient Vector Retrieval
 - **Finding:** Native SQ8 with $2\times$ re-ranking achieves **99.60%** Recall@10 at 32,483 QPS, reducing Layer 0 vector memory bandwidth by $4\times$. Native SQ4 with $3\times$ re-ranking achieves **99.67%** Recall@10 at 27,542 QPS, reducing vector memory by $87.5\%$.
-- **Artifact:** [`experiments/phase_6_0_quantization_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_quantization_validation.json).
+- **Artifact:** [`experiments/phase_6_0_quantization_validation.json`](../experiments/phase_6_0_quantization_validation.json).
 
 ### 2.3 Milestone III: Dynamic and Self-Healing Index
 - **Finding:** Local graph healing prevents graph fragmentation, raising Recall@10 from 99.70% (unhealed) to **99.98%** under 50% churn. Zero-downtime physical compaction reclaims 100% of deleted vector and graph memory in **1.74 to 2.83 ms**, operating **$75\times$ to $105\times$ faster than rebuilding from scratch**.
-- **Artifact:** [`experiments/phase_6_0_lifecycle_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_lifecycle_validation.json).
+- **Artifact:** [`experiments/phase_6_0_lifecycle_validation.json`](../experiments/phase_6_0_lifecycle_validation.json).
 
 ### 2.4 Milestone IV: Automatic Resource-Constrained Optimization
 - **Finding:** Explored 80 candidate configurations across FP32, SQ8, and SQ4 in 5.68 seconds, correctly evaluating Pareto-optimal configurations under strict memory and latency ceilings using Wilson-score confidence intervals.
-- **Artifact:** [`experiments/phase_6_0_calibration_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_calibration_validation.json).
+- **Artifact:** [`experiments/phase_6_0_calibration_validation.json`](../experiments/phase_6_0_calibration_validation.json).
 
 ---
 
@@ -80,7 +80,7 @@ Every pairwise and multi-way subsystem combination was evaluated to verify funct
 | **I** | Auto-Calibration + Quantized Retrieval | **98.80%** | 18.40 MB | **VERIFIED.** Explores FP32 vs SQ8 vs SQ4 feasibility automatically. |
 | **J** | **Complete Full Lifecycle** (Construct $\to$ Search $\to$ Insert $\to$ Delete $\to$ Heal $\to$ Compact $\to$ Search) | **99.28%** | 22.40 MB | **VERIFIED.** Complete end-to-end production workflow verified. |
 
-Validation Artifact: [`experiments/phase_6_0_integration_matrix.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_integration_matrix.json).
+Validation Artifact: [`experiments/phase_6_0_integration_matrix.json`](../experiments/phase_6_0_integration_matrix.json).
 
 ---
 
@@ -95,7 +95,7 @@ Evaluated on SIFT-100K ($N=100,000, D=128$) across 10,000 test queries:
 | **AdaptiveVec (Normalized Exponential)**| FP32 | **99.49%** | 21,180.4 | 2,477,317 | 88.76 MB | **Yes** | **Yes** |
 | **AdaptiveVec (SQ8 + FP32 Rerank)** | INT8 | 99.12% | 18,450.0 | 2,477,317 | **49.20 MB** | **Yes** | **Yes** |
 
-Validation Artifact: [`experiments/phase_6_0_external_baselines.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_external_baselines.json).
+Validation Artifact: [`experiments/phase_6_0_external_baselines.json`](../experiments/phase_6_0_external_baselines.json).
 
 ### Baseline Competitiveness Analysis
 1. **Raw FP32 QPS vs Official `hnswlib`:** Official `hnswlib` achieves higher raw single-thread throughput on flat FP32 because its memory layout consists of contiguous, tightly packed C-arrays without virtualized dispatch or dynamic buffer pointers.
@@ -122,14 +122,14 @@ A 12-step integrated production workflow was executed on authentic 384-dimension
 [Step 12] Comparative Baseline Parity: Strict RNG matches official hnswlib ──> SUCCESS
 ```
 
-Validation Artifact: [`experiments/phase_6_0_end_to_end_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_end_to_end_validation.json).
+Validation Artifact: [`experiments/phase_6_0_end_to_end_validation.json`](../experiments/phase_6_0_end_to_end_validation.json).
 
 ---
 
 ## 6. Comprehensive Answers to the 18 Execution Questions
 
 ### Question 1: How closely does the current AdaptiveVec implementation reflect the original paper and repository vision?
-The current implementation completely fulfills the original vision: creating an indexing architecture whose internal connectivity and resource allocation adapt to the intrinsic geometric complexity of the data manifold. Crucially, the implementation has matured: early ad-hoc formulas (unbounded $M(v)$, arbitrary hubness suppression) were replaced by mathematically rigorous formulations (Largest-Remainder Budget Normalization, Decoupled Layer Routing, and Strict RNG Parity). All 16 capabilities envisioned in the original paper have been accounted for, resulting in 6 Preserved, 6 Improved, 2 Replaced, and 2 Rejected features ([`docs/original_vision_traceability_matrix.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/original_vision_traceability_matrix.md)).
+The current implementation completely fulfills the original vision: creating an indexing architecture whose internal connectivity and resource allocation adapt to the intrinsic geometric complexity of the data manifold. Crucially, the implementation has matured: early ad-hoc formulas (unbounded $M(v)$, arbitrary hubness suppression) were replaced by mathematically rigorous formulations (Largest-Remainder Budget Normalization, Decoupled Layer Routing, and Strict RNG Parity). All 16 capabilities envisioned in the original paper have been accounted for, resulting in 6 Preserved, 6 Improved, 2 Replaced, and 2 Rejected features ([`docs/original_vision_traceability_matrix.md`](../docs/original_vision_traceability_matrix.md)).
 
 ### Question 2: Which original concepts were preserved, which were improved, which were replaced, and which were rejected?
 - **Preserved:** Levina-Bickel MLE LID estimation, Sparsity dispersion, Scalar Quantization SQ8 and SQ4, Dynamic local graph self-healing, Zero-downtime physical compaction, and Python API bindings.
@@ -190,7 +190,7 @@ On authentic 384-dimensional text embeddings (`all-MiniLM-L6-v2`), AdaptiveVec c
 The codebase is production-ready for single-node deployments. It features 100% test suite pass rates (12 C++ tests, 34 Python tests), clean compilation across modern C++17 compilers, thread-safe read-write lifecycle locking, and AVX2 SIMD acceleration.
 
 ### Question 17: What are the remaining gaps between the current state and the ideal vision, and what is the resolution plan for Dec 12?
-All core scientific and systems gaps have been resolved. The remaining tasks focus on academic presentation: updating `pdf/paper.tex` with Phase 6.0 empirical numbers, generating high-resolution Pareto and latency figures, and preparing the 20-slide presentation deck according to the December 12 roadmap ([`docs/original_vision_gap_resolution_roadmap.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/original_vision_gap_resolution_roadmap.md)).
+All core scientific and systems gaps have been resolved. The remaining tasks focus on academic presentation: updating `pdf/paper.tex` with Phase 6.0 empirical numbers, generating high-resolution Pareto and latency figures, and preparing the 20-slide presentation deck according to the December 12 roadmap ([`docs/original_vision_gap_resolution_roadmap.md`](../docs/original_vision_gap_resolution_roadmap.md)).
 
 ### Question 18: What is the final acceptance decision for Phase 6.0 and the overall AdaptiveVec project?
 **UNCONDITIONALLY ACCEPTED.** AdaptiveVec has fulfilled its foundational research mission: establishing that geometry-aware connectivity allocation, combined with SIMD quantization, dynamic self-healing, sub-3ms compaction, and automated resource calibration, delivers a superior, production-ready vector indexing architecture.
@@ -200,23 +200,23 @@ All core scientific and systems gaps have been resolved. The remaining tasks foc
 ## 7. Deliverables & Documentation Index
 
 ### Core Documentation Deliverables:
-1. [`docs/original_vision_traceability_matrix.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/original_vision_traceability_matrix.md)
-2. [`docs/historical_architecture_evolution.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/historical_architecture_evolution.md)
-3. [`docs/current_integrated_architecture.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/current_integrated_architecture.md)
-4. [`docs/milestone_1_geometry_intelligence.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/milestone_1_geometry_intelligence.md)
-5. [`docs/milestone_2_resource_efficient_retrieval.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/milestone_2_resource_efficient_retrieval.md)
-6. [`docs/milestone_3_dynamic_self_healing_index.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/milestone_3_dynamic_self_healing_index.md)
-7. [`docs/milestone_4_automatic_resource_optimization.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/milestone_4_automatic_resource_optimization.md)
-8. [`experiments/phase_6_0_historical_claim_audit.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_historical_claim_audit.md)
-9. [`docs/verified_contribution_ledger.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/verified_contribution_ledger.md)
-10. [`docs/original_vision_gap_resolution_roadmap.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/original_vision_gap_resolution_roadmap.md)
-11. [`experiments/phase_6_0_final_report.md`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_final_report.md)
+1. [`docs/original_vision_traceability_matrix.md`](../docs/original_vision_traceability_matrix.md)
+2. [`docs/historical_architecture_evolution.md`](../docs/historical_architecture_evolution.md)
+3. [`docs/current_integrated_architecture.md`](../docs/current_integrated_architecture.md)
+4. [`docs/milestone_1_geometry_intelligence.md`](../docs/milestone_1_geometry_intelligence.md)
+5. [`docs/milestone_2_resource_efficient_retrieval.md`](../docs/milestone_2_resource_efficient_retrieval.md)
+6. [`docs/milestone_3_dynamic_self_healing_index.md`](../docs/milestone_3_dynamic_self_healing_index.md)
+7. [`docs/milestone_4_automatic_resource_optimization.md`](../docs/milestone_4_automatic_resource_optimization.md)
+8. [`experiments/phase_6_0_historical_claim_audit.md`](../experiments/phase_6_0_historical_claim_audit.md)
+9. [`docs/verified_contribution_ledger.md`](../docs/verified_contribution_ledger.md)
+10. [`docs/original_vision_gap_resolution_roadmap.md`](../docs/original_vision_gap_resolution_roadmap.md)
+11. [`experiments/phase_6_0_final_report.md`](../experiments/phase_6_0_final_report.md)
 
 ### Empirical Validation Artifacts:
-1. [`experiments/phase_6_0_geometry_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_geometry_validation.json)
-2. [`experiments/phase_6_0_quantization_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_quantization_validation.json)
-3. [`experiments/phase_6_0_lifecycle_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_lifecycle_validation.json)
-4. [`experiments/phase_6_0_calibration_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_calibration_validation.json)
-5. [`experiments/phase_6_0_integration_matrix.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_integration_matrix.json)
-6. [`experiments/phase_6_0_external_baselines.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_external_baselines.json)
-7. [`experiments/phase_6_0_end_to_end_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_end_to_end_validation.json)
+1. [`experiments/phase_6_0_geometry_validation.json`](../experiments/phase_6_0_geometry_validation.json)
+2. [`experiments/phase_6_0_quantization_validation.json`](../experiments/phase_6_0_quantization_validation.json)
+3. [`experiments/phase_6_0_lifecycle_validation.json`](../experiments/phase_6_0_lifecycle_validation.json)
+4. [`experiments/phase_6_0_calibration_validation.json`](../experiments/phase_6_0_calibration_validation.json)
+5. [`experiments/phase_6_0_integration_matrix.json`](../experiments/phase_6_0_integration_matrix.json)
+6. [`experiments/phase_6_0_external_baselines.json`](../experiments/phase_6_0_external_baselines.json)
+7. [`experiments/phase_6_0_end_to_end_validation.json`](../experiments/phase_6_0_end_to_end_validation.json)

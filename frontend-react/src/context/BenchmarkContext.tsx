@@ -86,10 +86,10 @@ export const BenchmarkProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const siftResults = results.filter(r => r.dataset === 'SIFT-100K subset');
   const syntheticResults = results.filter(r => r.dataset === 'Synthetic-Multi-Cluster');
 
-  const baselineHnsw = siftResults.find(r => r.configuration.includes('1. Baseline HNSW'));
-  const step4Hubness = siftResults.find(r => r.configuration.includes('4. + Hubness Regulation'));
-  const step5AdaEf = siftResults.find(r => r.configuration.includes('5. + Ada-ef Stagnation Exit'));
-  const step6Sq8 = siftResults.find(r => r.configuration.includes('6. + Asymmetric INT8 SQ8'));
+  const baselineHnsw = siftResults.find(r => r.configuration.includes('1. Baseline'));
+  const step4Hubness = siftResults.find(r => r.configuration.includes('4. Shuffled'));
+  const step5AdaEf = siftResults.find(r => r.configuration.includes('2. Normalized Exponential'));
+  const step6Sq8 = siftResults.find(r => r.configuration.includes('6. Pure SQ8'));
 
   return (
     <BenchmarkContext.Provider

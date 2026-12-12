@@ -18,6 +18,12 @@ interface NodePoint {
   cluster: 'dense' | 'ridge' | 'bridge';
 }
 
+const METRICS = [
+  { key: 'degreeM', label: 'Adaptive M(x)', description: 'Connection budget per node', precision: 0 },
+  { key: 'lid', label: 'Local Intrinsic Dim (LID)', description: 'Estimated local dimensionality', precision: 1 },
+  { key: 'density', label: 'k-NN Density', description: 'Local neighbor concentration', precision: 3 },
+] as const;
+
 // Generate realistic manifold scatter of 90 sampled graph nodes
 const GENERATED_NODES: NodePoint[] = Array.from({ length: 90 }, (_, i) => {
   const isDense = i < 35;
@@ -77,6 +83,16 @@ const GENERATED_NODES: NodePoint[] = Array.from({ length: 90 }, (_, i) => {
   };
 });
 
+const METRIC_SCALES = METRICS.map(metric => {
+  const values = GENERATED_NODES.map(node => node[metric.key]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const ticks = metric.key === 'degreeM'
+    ? [...new Set(values)].sort((a, b) => a - b)
+    : [min, (min + max) / 2, max];
+  return { ...metric, min, max, ticks };
+});
+
 // Highway edges connecting adjacent nodes
 const EDGES: [number, number][] = [
   ...Array.from({ length: 28 }, (_, i) => [i, (i + 1) % 35] as [number, number]),
@@ -89,7 +105,8 @@ const EDGES: [number, number][] = [
 export const ManifoldCanvas: React.FC = () => {
   const { toggleDrawer } = useBenchmark();
   const [projection, setProjection] = useState<'umap' | 'pca'>('umap');
-  const [colorMode, setColorMode] = useState<'degree' | 'lid' | 'density'>('degree');
+  const [metricKey, setMetricKey] = useState<typeof METRICS[number]['key']>('degreeM');
+  const metric = METRIC_SCALES.find(scale => scale.key === metricKey) ?? METRIC_SCALES[0];
   const [selectedNodeId, setSelectedNodeId] = useState<number>(48219);
 
   // Frontier 2 Interactive Churn & Healing Simulator State
@@ -167,15 +184,12 @@ export const ManifoldCanvas: React.FC = () => {
     return { x: svgX, y: svgY };
   };
 
-  const getNodeColor = (node: NodePoint, isDeleted: boolean) => {
-    if (isDeleted) return 'rgba(239, 68, 68, 0.4)';
-    if (colorMode === 'degree') {
-      return node.degreeM >= 22 ? 'var(--accent-glow)' : node.degreeM === 16 ? 'var(--accent)' : 'var(--semantic-emerald)';
-    } else if (colorMode === 'lid') {
-      return node.lid > 20 ? 'var(--accent-glow)' : node.lid > 14 ? 'var(--semantic-amber)' : 'var(--semantic-emerald)';
-    } else {
-      return node.density > 0.07 ? 'var(--semantic-emerald)' : node.density > 0.04 ? 'var(--semantic-amber)' : 'var(--accent-glow)';
-    }
+  const getMarker = (value: number) => {
+    const fraction = (value - metric.min) / (metric.max - metric.min || 1);
+    return {
+      fill: `color-mix(in oklab, var(--manifold-${metric.key}-low), var(--manifold-${metric.key}-high) ${fraction * 100}%)`,
+      radius: 3.5 + fraction * 4.5,
+    };
   };
 
   // Node deletion click handler in Churn Mode
@@ -202,12 +216,10 @@ export const ManifoldCanvas: React.FC = () => {
   const triggerBatchChurn = (targetPct: number) => {
     const count = Math.floor(GENERATED_NODES.length * (targetPct / 100));
     const newDeleted = new Set<number>();
-    // Exclude anchor node 48 from automatic deletion
-    for (let i = 0; i < GENERATED_NODES.length; i++) {
-      if (i !== 48 && (i * 17) % GENERATED_NODES.length < count) {
-        newDeleted.add(i);
-        if (newDeleted.size >= count) break;
-      }
+    // Walk the demo nodes in a fixed shuffled order, skipping the anchor.
+    for (let i = 0; i < GENERATED_NODES.length && newDeleted.size < count; i++) {
+      const index = (i * 17) % GENERATED_NODES.length;
+      if (index !== 48) newDeleted.add(index);
     }
     setDeletedIndices(newDeleted);
     setIsCompacted(false);
@@ -235,16 +247,18 @@ export const ManifoldCanvas: React.FC = () => {
       {/* Precision Workspace Bar */}
       <div className={styles.workspaceBar}>
         <div className={styles.barLeft}>
-          <div className={styles.segmentedGroup}>
+          <div className={styles.segmentedGroup} role="group" aria-label="Projection">
             <button
               className={`${styles.segBtn} ${projection === 'umap' ? styles.segBtnActive : ''}`}
               onClick={() => setProjection('umap')}
+              aria-pressed={projection === 'umap'}
             >
               UMAP Projection
             </button>
             <button
               className={`${styles.segBtn} ${projection === 'pca' ? styles.segBtnActive : ''}`}
               onClick={() => setProjection('pca')}
+              aria-pressed={projection === 'pca'}
             >
               PCA Projection
             </button>
@@ -252,25 +266,17 @@ export const ManifoldCanvas: React.FC = () => {
 
           <span className={styles.barSep}>|</span>
 
-          <div className={styles.segmentedGroup}>
-            <button
-              className={`${styles.segBtn} ${colorMode === 'degree' ? styles.segBtnActive : ''}`}
-              onClick={() => setColorMode('degree')}
-            >
-              Adaptive M(x)
-            </button>
-            <button
-              className={`${styles.segBtn} ${colorMode === 'lid' ? styles.segBtnActive : ''}`}
-              onClick={() => setColorMode('lid')}
-            >
-              Local Intrinsic Dim (LID)
-            </button>
-            <button
-              className={`${styles.segBtn} ${colorMode === 'density' ? styles.segBtnActive : ''}`}
-              onClick={() => setColorMode('density')}
-            >
-              k-NN Density
-            </button>
+          <div className={styles.segmentedGroup} role="group" aria-label="Node metric">
+            {METRICS.map(option => (
+              <button
+                key={option.key}
+                className={`${styles.segBtn} ${metricKey === option.key ? styles.segBtnActive : ''}`}
+                aria-pressed={metricKey === option.key}
+                onClick={() => setMetricKey(option.key)}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
 
           <span className={styles.barSep}>|</span>
@@ -354,6 +360,26 @@ export const ManifoldCanvas: React.FC = () => {
           </span>
         </div>
 
+        <div className={styles.manifoldLegend} aria-live="polite">
+          <strong>{metric.description}</strong>
+          <ul className={styles.manifoldLegendKeys} aria-label={`${metric.label} scale`}>
+            {metric.ticks.map(value => {
+              const marker = getMarker(value);
+              return (
+                <li key={value}>
+                  <span
+                    className={styles.manifoldLegendDot}
+                    style={{ backgroundColor: marker.fill, width: marker.radius * 2, height: marker.radius * 2 }}
+                    aria-hidden="true"
+                  />
+                  {value.toFixed(metric.precision)}
+                </li>
+              );
+            })}
+          </ul>
+          <span id="manifold-metric-description">Color and size change with the metric. Positions and links stay fixed when switching metrics.</span>
+        </div>
+
         <div className={styles.manifoldStage}>
           {/* Top Horizontal Calibrated Scale Ruler */}
           <div className={styles.manifoldRulerX}>
@@ -387,6 +413,8 @@ export const ManifoldCanvas: React.FC = () => {
               viewBox="0 0 800 480"
               className={styles.manifoldSvg}
               preserveAspectRatio="xMidYMid meet"
+              aria-label={`Illustrative ${projection.toUpperCase()} graph showing ${metric.label}`}
+              aria-describedby="manifold-metric-description"
             >
               {/* Origin Crosshair Reticle */}
               <line x1={400} y1={0} x2={400} y2={480} stroke="var(--border-subtle)" strokeWidth={1} strokeDasharray="3 3" />
@@ -398,8 +426,8 @@ export const ManifoldCanvas: React.FC = () => {
                 cy={toSvgCoords(GENERATED_NODES[0]).y}
                 rx={110}
                 ry={75}
-                fill="rgba(107, 163, 126, 0.05)"
-                stroke="rgba(107, 163, 126, 0.18)"
+                fill="none"
+                stroke="var(--border-subtle)"
                 strokeDasharray="2 3"
               />
               <text
@@ -409,7 +437,7 @@ export const ManifoldCanvas: React.FC = () => {
                 fontFamily="var(--font-mono)"
                 fontSize="9"
               >
-                DENSE CORE CLUSTER (M=10)
+                DENSE CORE
               </text>
 
               <ellipse
@@ -417,8 +445,8 @@ export const ManifoldCanvas: React.FC = () => {
                 cy={toSvgCoords(GENERATED_NODES[48]).y}
                 rx={130}
                 ry={90}
-                fill="rgba(201, 125, 74, 0.05)"
-                stroke="rgba(201, 125, 74, 0.18)"
+                fill="none"
+                stroke="var(--border-subtle)"
                 strokeDasharray="2 3"
               />
               <text
@@ -428,7 +456,7 @@ export const ManifoldCanvas: React.FC = () => {
                 fontFamily="var(--font-mono)"
                 fontSize="9"
               >
-                HIGH-LID RIDGE CLUSTER (M=22-24)
+                RIDGE
               </text>
 
               {/* 1. Surviving Base Edges */}
@@ -531,6 +559,8 @@ export const ManifoldCanvas: React.FC = () => {
                 const pos = toSvgCoords(node);
                 const isSelected = node.id === selectedNodeId;
                 const isDeleted = node.isDeleted;
+                const value = node[metricKey];
+                const marker = getMarker(value);
 
                 return (
                   <g
@@ -538,6 +568,7 @@ export const ManifoldCanvas: React.FC = () => {
                     className={styles.manifoldNode}
                     onClick={() => handleNodeClick(node, node.originalIndex)}
                   >
+                    <title>{`${node.label}: ${metric.label} = ${value.toFixed(metric.precision)}${isDeleted ? ' (deleted)' : ''}`}</title>
                     {/* Generous Hit Target Circle */}
                     <circle
                       cx={pos.x}
@@ -574,9 +605,9 @@ export const ManifoldCanvas: React.FC = () => {
                     <circle
                       cx={pos.x}
                       cy={pos.y}
-                      r={isSelected ? 6 : isDeleted ? 3 : node.degreeM >= 22 ? 5 : 4}
-                      fill={getNodeColor(node, isDeleted)}
-                      stroke={isSelected ? '#ffffff' : isDeleted ? 'rgba(239, 68, 68, 0.9)' : 'var(--border-emphasis)'}
+                      r={isDeleted ? 3 : marker.radius}
+                      fill={isDeleted ? 'rgba(239, 68, 68, 0.4)' : marker.fill}
+                      stroke={isSelected ? 'var(--text-primary)' : isDeleted ? 'rgba(239, 68, 68, 0.9)' : 'var(--border-emphasis)'}
                       strokeWidth={isSelected ? 2 : 1}
                       className={styles.manifoldNodeCircle}
                     />
@@ -645,7 +676,7 @@ export const ManifoldCanvas: React.FC = () => {
             ) : isChurnMode ? (
               <span>Frontier 2 Simulator &bull; Localized Graph Healing</span>
             ) : (
-              <span>Graph Telemetry &bull; 90 Rendered Anchors</span>
+              <span>Illustrative data &bull; {renderedNodes.length} nodes</span>
             )}
           </div>
         </div>

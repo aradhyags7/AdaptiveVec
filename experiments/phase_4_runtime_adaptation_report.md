@@ -3,12 +3,12 @@
 **Local Branch**: `phase-4-runtime-adaptation`  
 **Base Commit**: `acc0fb4`  
 **Delivered Files**:
-- Design Document & Evolution Proposal: [runtime_adaptation_design.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/runtime_adaptation_design.md)
-- Runtime Safety Contract: [runtime_safety_contract.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/runtime_safety_contract.md)
-- Telemetry Engine: [telemetry.hpp](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/telemetry.hpp)
-- Workload & Drift Controller: [workload_controller.hpp](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/workload_controller.hpp)
-- Raw Benchmarks: [phase_4_raw_benchmarks.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_raw_benchmarks.json)
-- Live Workload Traces (2,000 queries): [phase_4_workload_traces.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_workload_traces.json)
+- Design Document & Evolution Proposal: [runtime_adaptation_design.md](../docs/runtime_adaptation_design.md)
+- Runtime Safety Contract: [runtime_safety_contract.md](../docs/runtime_safety_contract.md)
+- Telemetry Engine: [telemetry.hpp](../cpp/telemetry.hpp)
+- Workload & Drift Controller: [workload_controller.hpp](../cpp/workload_controller.hpp)
+- Raw Benchmarks: [phase_4_raw_benchmarks.json](../experiments/phase_4_raw_benchmarks.json)
+- Live Workload Traces (2,000 queries): [phase_4_workload_traces.json](../experiments/phase_4_workload_traces.json)
 
 ---
 

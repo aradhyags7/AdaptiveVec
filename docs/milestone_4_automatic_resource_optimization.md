@@ -46,8 +46,8 @@ AdaptiveVec introduces `AutoCalibrator`, a closed-loop constraint solver:
 ---
 
 ## 4. Implementation Details
-- **Calibration Engine:** [`cpp/auto_calibrator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/auto_calibrator.hpp#L325-L500) implements `AutoCalibrator::calibrate()`.
-- **Constraint Definitions:** [`cpp/auto_calibrator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/auto_calibrator.hpp#L76-L89) defines `CalibrationConstraints`.
+- **Calibration Engine:** [`cpp/auto_calibrator.hpp`](../cpp/auto_calibrator.hpp#L325-L500) implements `AutoCalibrator::calibrate()`.
+- **Constraint Definitions:** [`cpp/auto_calibrator.hpp`](../cpp/auto_calibrator.hpp#L76-L89) defines `CalibrationConstraints`.
 - **Pareto Sorter:** Computes multi-objective dominance over $(QPS, -V_{total}, -\text{Mem})$.
 
 ---
@@ -67,7 +67,7 @@ Constraints: $R_{target} = 95.0\%$, $\text{Mem}_{max} = 120.0\text{ MB}$, $P99_{
 | **Measured Memory Footprint** | **4.07 MB** (for 10K test partition) |
 | **Feasibility Classification** | Evaluated via exact Wilson-score confidence bounds |
 
-Validation Artifact: [`experiments/phase_6_0_calibration_validation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_0_calibration_validation.json).
+Validation Artifact: [`experiments/phase_6_0_calibration_validation.json`](../experiments/phase_6_0_calibration_validation.json).
 
 ---
 

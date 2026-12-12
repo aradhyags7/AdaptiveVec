@@ -70,20 +70,20 @@ export const DatasetCanvas: React.FC = () => {
               <span className={styles.specVal}>128-D FP32 (Euclidean L2)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>500K Graph Edges:</span>
-              <span className={`${styles.specVal} text-emerald`}>12,147,532 (-9.44% / -1.27M links)</span>
+              <span className={styles.specKey}>500K Realized Edges:</span>
+              <span className={`${styles.specVal} text-emerald`}>12,506,570 (B0=8.0M quota)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>500K Distance Hops:</span>
-              <span className={`${styles.specVal} text-accent-glow`}>864.1 / query (-34.2% evals)</span>
+              <span className={styles.specKey}>500K Throughput (QPS):</span>
+              <span className={`${styles.specVal} text-accent-glow`}>12,901.6 (+15.43% vs Uniform)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>500K Index RAM:</span>
-              <span className={`${styles.specVal} text-emerald`}>294.3 MB (vs 299.1 MB Baseline)</span>
+              <span className={styles.specKey}>500K P95 / Graph RAM:</span>
+              <span className={`${styles.specVal} text-emerald`}>1.270 ms (-42.0%) &bull; 178.42 MB</span>
             </div>
             <div className={styles.datasetSpecItem}>
               <span className={styles.specKey}>500K Recall@10:</span>
-              <span className={`${styles.specVal} text-accent-glow`}>0.9183 (Fast Early Exit)</span>
+              <span className={`${styles.specVal} text-accent-glow`}>0.9848 (vs 0.9842 Uniform)</span>
             </div>
           </div>
 
@@ -168,20 +168,20 @@ export const DatasetCanvas: React.FC = () => {
               <span className={styles.specVal}>384-D FP32 (L2 Metric Space)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>RAM Footprint:</span>
-              <span className={`${styles.specVal} text-emerald`}>16.69 MB (-81.7% SQ4 Total RAM)</span>
+              <span className={styles.specKey}>SQ8 AutoCalibrator SLA:</span>
+              <span className={`${styles.specVal} text-emerald`}>56.61 MB Owned (VERIFIED_FEASIBLE)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Peak Throughput:</span>
-              <span className={`${styles.specVal} text-accent-glow`}>54,624.8 QPS (+86.2% vs FP32)</span>
+              <span className={styles.specKey}>Geometry Bound (384D):</span>
+              <span className={`${styles.specVal} text-accent-glow`}>11,525 vs 15,982 QPS (-27.89%)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Latency (p50 / p95):</span>
-              <span className={styles.specVal}>160.2 &mu;s / 369.6 &mu;s (SQ4)</span>
+              <span className={styles.specKey}>SLA Tail Latency (P99):</span>
+              <span className={styles.specVal}>7.38 ms @ 487.2 QPS (efS=96 SQ8)</span>
             </div>
             <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Recall Fidelity:</span>
-              <span className={`${styles.specVal} text-emerald`}>0.9219 Peak &bull; 0.8514 Dyn-ef (+1.73%)</span>
+              <span className={styles.specKey}>Verified SLA Recall@10:</span>
+              <span className={`${styles.specVal} text-emerald`}>0.9720 SLA &bull; +0.35 pp Geo</span>
             </div>
           </div>
 
@@ -195,44 +195,44 @@ export const DatasetCanvas: React.FC = () => {
           {...getEntranceProps(3)}
           className={styles.datasetQuad}
         >
-          <div className={styles.datasetQuadHeader}>
-            <span className={styles.datasetQuadTitle}>SIFT-50K Dynamic Streaming Deletions & Healing</span>
-            <span className="badge-pill emerald">
-              <CheckCircle2 size={11} />
-              <span>Active • Frontier 2 Evaluated</span>
-            </span>
-          </div>
+            <div className={styles.datasetQuadHeader}>
+              <span className={styles.datasetQuadTitle}>SIFT-100K Dynamic Churn, 6-Gate Serving &amp; Replay</span>
+              <span className="badge-pill emerald">
+                <CheckCircle2 size={11} />
+                <span>Checkpoint 7936c61 Verified</span>
+              </span>
+            </div>
 
-          <p className="text-xs text-secondary">
-            Continuous streaming churn evaluation from 0% to 50% node deletions. Localized 2-hop bridge healing prevents graph disconnectivity, while zero-downtime compaction reclaims freed memory.
-          </p>
+            <p className="text-xs text-secondary">
+              Continuous churn evaluation on SIFT-100K (10%, 25%, 50%) under 120.0 MB peak dual-residency SLA and R&ge;0.9800 target with sequence-numbered mutation replay.
+            </p>
 
-          <div className={styles.datasetSpecGrid}>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Active Vectors / Churn:</span>
-              <span className={styles.specVal}>50,000 &rarr; 25,000 (0% &ndash; 50% Churn)</span>
+            <div className={styles.datasetSpecGrid}>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>10% Churn Policy:</span>
+                <span className={styles.specVal}>COMPACTION_DEFERRED (143.98 MB peak)</span>
+              </div>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>25% Churn Compacted:</span>
+                <span className={styles.specVal}>0.9786 (ef=64) / 0.9865 (ef=96)</span>
+              </div>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>50% Churn Rebuild Candidate:</span>
+                <span className={`${styles.specVal} text-emerald`}>0.9878 Recall [0.9844, 0.9912] · Rebuild required</span>
+              </div>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>Two-index Memory / Build Time:</span>
+                <span className={`${styles.specVal} text-accent-glow`}>113.00 MiB (&le;120 MiB) in 3.952 s</span>
+              </div>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>350-Op Journal Replay:</span>
+                <span className={`${styles.specVal} text-emerald`}>11.68 ms write-lock (0 lost ops)</span>
+              </div>
+              <div className={styles.datasetSpecItem}>
+                <span className={styles.specKey}>No-Replay Swap Pause:</span>
+                <span className={`${styles.specVal} text-accent-glow`}>281.5 &ndash; 360.9 &mu;s (~14 &mu;s swap)</span>
+              </div>
             </div>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Dimensionality:</span>
-              <span className={styles.specVal}>128-D FP32 (SIFT Descriptors)</span>
-            </div>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>50% Churn Recall:</span>
-              <span className={`${styles.specVal} text-emerald`}>0.9723 vs 0.9610 (+1.13% vs Tombstones)</span>
-            </div>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Healing Throughput:</span>
-              <span className={`${styles.specVal} text-accent-glow`}>54.2 &ndash; 73.4 &mu;s/op (&gt;13,500 dels/s)</span>
-            </div>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Memory Reclaimed:</span>
-              <span className={`${styles.specVal} text-emerald`}>-50.3% Index RAM (29.04 &rarr; 14.43 MB)</span>
-            </div>
-            <div className={styles.datasetSpecItem}>
-              <span className={styles.specKey}>Compaction Speedup:</span>
-              <span className={`${styles.specVal} text-accent-glow`}>62.1 ms (46.0&times; faster than 2,858 ms rebuild)</span>
-            </div>
-          </div>
 
           <div className="text-xs text-muted font-mono" style={{ fontSize: '10px' }}>
             Empirical Dynamic Churn Sweep complete &bull; Hardware: {hardware.model} (Striped Mutex Healing)

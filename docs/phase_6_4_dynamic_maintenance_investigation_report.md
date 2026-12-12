@@ -5,7 +5,7 @@
 **Document Status:** Final Verified Technical Report  
 **Branch:** `phase-6.4-final-correctness-closure`  
 **Parent Baseline Checkpoint:** `f147c9c`  
-**Primary Empirical Artifact:** [`experiments/phase_6_4_dynamic_maintenance_investigation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_4_dynamic_maintenance_investigation.json)  
+**Primary Empirical Artifact:** [`experiments/phase_6_4_dynamic_maintenance_investigation.json`](../experiments/phase_6_4_dynamic_maintenance_investigation.json)
 **Standardized Hardware & Environment:** Intel Core 5 210H (8 physical cores, 12 logical threads, AVX2/FMA, 16 GB RAM), Windows 11 Build 26100, GCC 14.2.0 (`g++ -O3 -mavx2 -mfma -fopenmp -std=c++17`).
 
 ---
@@ -31,7 +31,7 @@ The previous report table listed:
 
 **Mechanistic Root Cause:**
 "102.36 MB" was an errant copy-paste of an obsolete uncompacted baseline metric from Phase 5.0 (which included legacy tracking and unreleased debug buffers).  
-The underlying code in `ServingIndexManager::evaluate_and_replace()` in [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L3230-L3245) dynamically queried `get_memory_breakdown().total_owned_bytes`:
+The underlying code in `ServingIndexManager::evaluate_and_replace()` in [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L3230-L3245) dynamically queried `get_memory_breakdown().total_owned_bytes`:
 - Actual Serving Index owned memory: **74.74 MB** (10% churn), **75.02 MB** (25% churn), **74.89 MB** (50% churn).
 - Candidate Index owned memory: **69.24 MB** (10% churn), **56.13 MB** (25% churn), **37.71 MB** (50% churn).
 - Measured Peak Memory:
@@ -82,7 +82,7 @@ To prevent false feasibility claims, each candidate configuration is evaluated s
 ## 4. Task 3 — `ServingIndexManager` Concurrency & Mutation Preservation
 
 ### 4.1 Safe Index Ownership & Deferred Destruction
-In [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L3061-L3354), `ServingIndexManager` coordinates index lifecycle and concurrent access:
+In [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L3061-L3354), `ServingIndexManager` coordinates index lifecycle and concurrent access:
 - Readers acquire an immutable reference via `auto idx = manager.get_serving_index();` which increments the `std::shared_ptr` reference count under a `shared_lock`.
 - Active reader queries execute entirely lock-free on their local retained `shared_ptr`.
 - When candidate evaluation succeeds, the pointer swap occurs under an exclusive write lock:
@@ -111,7 +111,7 @@ To guarantee that mutations accepted by the serving index during background cand
    - Replay finishes in microseconds.
 
 ### 4.3 Deterministic Concurrency Test Results
-The deterministic concurrency test ([`cpp/test_concurrent_mutation_preservation.cpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/test_concurrent_mutation_preservation.cpp)) verified:
+The deterministic concurrency test ([`cpp/test_concurrent_mutation_preservation.cpp`](../cpp/test_concurrent_mutation_preservation.cpp)) verified:
 - **Baseline:** 1,000 vectors (labels 0..999).
 - **Pre-Snapshot Churn:** 20 labels deleted (10..29) and compacted on candidate.
 - **Concurrent Mutator Thread:** 200 new insertions (labels 1000..1199), 100 deletions (labels 50..149), and 50 updates (labels 800..849).
@@ -135,7 +135,7 @@ The deterministic concurrency test ([`cpp/test_concurrent_mutation_preservation.
 
 ## 5. Task 4 — Unified Policy & Acceptance Matrix (10%, 25%, 50% Churn)
 
-All records were executed on full SIFT-100K under strict $R \ge 0.9800$ and $\text{Memory} \le 120.0\text{ MB}$ criteria ([`experiments/phase_6_4_dynamic_maintenance_investigation.json`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_6_4_dynamic_maintenance_investigation.json)):
+All records were executed on full SIFT-100K under strict $R \ge 0.9800$ and $\text{Memory} \le 120.0\text{ MB}$ criteria ([`experiments/phase_6_4_dynamic_maintenance_investigation.json`](../experiments/phase_6_4_dynamic_maintenance_investigation.json)):
 
 ### 5.1 Scenario 1: 10% Churn (10,000 Deleted, 90,000 Surviving)
 

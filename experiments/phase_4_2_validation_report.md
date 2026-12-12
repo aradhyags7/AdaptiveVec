@@ -38,7 +38,7 @@ A forensic audit was conducted on Transformer-384D to investigate why Phase 4.1 
    - $efSearch = 64$: **89.57%** (SQ8) / **90.20%** (FP32)
    - $efSearch = 96$: **91.95%** (SQ8) / **92.13%** (FP32)
    - Phase 3 Calibrated ($M=24, efC=80$): **92.90%** (SQ8)
-3. **Artifact Reference**: Complete cryptographic SHA-256 hashes, dataset properties, and accounting reconciliations are documented in [phase_4_2_consistency_audit.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_2_consistency_audit.md).
+3. **Artifact Reference**: Complete cryptographic SHA-256 hashes, dataset properties, and accounting reconciliations are documented in [phase_4_2_consistency_audit.md](../experiments/phase_4_2_consistency_audit.md).
 
 ---
 
@@ -63,7 +63,7 @@ Phase 4.1 Fixed Batch  : [||||||..............]  3,232 QPS ( 31.3% - 68.7% Colla
 ```
 
 - **Key Takeaway**: Evaluating 1 reference query incrementally every 25 production requests caps CPU overhead to **3.90%**, recovering throughput from 3,232 QPS to 9,876 QPS ($3.05\times$ speedup).
-- Raw data exported in [phase_4_2_monitoring_cost.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_2_monitoring_cost.json).
+- Raw data exported in [phase_4_2_monitoring_cost.json](../experiments/phase_4_2_monitoring_cost.json).
 
 ---
 
@@ -82,7 +82,7 @@ Evaluated across 1,000 queries on SIFT-100K against the minimum search budget ($
 
 - **Inference Latency**: Computing intermediate LID, margin, and improvement velocity on CPU registers required an average of **52.57 $\mu$s per query**, introducing zero heap allocations.
 - **Early Termination Rate**: On SIFT-100K, $14.9\%$ of queries terminated early at $ef=32$, saving $15\%$ of distance computations.
-- Raw data exported in [phase_4_2_predictor_results.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_2_predictor_results.json).
+- Raw data exported in [phase_4_2_predictor_results.json](../experiments/phase_4_2_predictor_results.json).
 
 ---
 
@@ -132,7 +132,7 @@ All methods were benchmarked under identical reproducible conditions across SIFT
 | **Proposed Lightweight Controller** | 81.72% | 4,676.1 | **0.178** | **0.411** | **0.585** | 446.8 | 37.50 | 207 | 3.88% |
 | **Oracle Search-Budget Policy** | 91.55% | 3,523.0 | 0.143 | 0.970 | 1.365 | 208.9 | 37.50 | 81 | 0.00% |
 
-- Raw data exported in [phase_4_2_matched_recall_results.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_4_2_matched_recall_results.json).
+- Raw data exported in [phase_4_2_matched_recall_results.json](../experiments/phase_4_2_matched_recall_results.json).
 
 ---
 

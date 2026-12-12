@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- Chart.js for scientific charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20260919.1">
+  <link rel="stylesheet" href="styles.css?v=20261212.1">
 </head>
 <body class="stitch-theme">
   <!-- Full Screen App Shell -->
@@ -138,10 +138,10 @@
             <span class="kbd-chip">Ctrl+K</span>
           </button>
 
-          <!-- Arxiv Paper Link -->
-          <a href="https://arxiv.org" target="_blank" class="topbar-chip arxiv-chip" title="Read Research Paper">
+          <!-- Research preprint -->
+          <a href="https://github.com/aradhyags7/AdaptiveVec/blob/main/pdf/AdaptiveVec_Research_Paper.pdf" target="_blank" rel="noopener" class="topbar-chip arxiv-chip" title="Read Research Paper">
             <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span>arXiv:2403.xxxxx</span>
+            <span>Research preprint</span>
           </a>
 
           <!-- Quick Audio Haptic Toggle -->
@@ -187,7 +187,7 @@
             <div class="editorial-hero-banner">
               <div class="hero-quote-bar"></div>
               <div class="hero-statement-text">
-                AdaptiveVec dynamically allocates local edge degree <span class="math-term">M &isin; [8, 24]</span> and query traversal budgets from local intrinsic dimensionality (<span class="math-term">LID &approx; 9.8</span>) and k-NN density. <strong>Step 5 achieves 0.9745 recall (parity band, cf. 0.9856 at Step 4) at +50.3% throughput</strong> (7,075.3 QPS) and -7.4% edge reduction (2,509,138 edges) compared to baseline HNSW. For memory-constrained environments, <strong>Step 6 (INT8 SQ8) reduces index RAM by -62.4%</strong> (22.5 MB vs. 59.9 MB baseline) at 0.9594 recall.
+                AdaptiveVec allocates Layer-0 edge budgets <span class="math-term">M &isin; [8, 24]</span> from standardized Local Intrinsic Dimensionality and log mean probe sparsity (<span class="math-term">&alpha;<sub>lid</sub>=0.5, &beta;<sub>spars</sub>=0.5</span>) with Layer Decoupling (<span class="math-term">&beta;<sub>0</sub>=1, &beta;<sub>u</sub>=0</span>) and Hare&ndash;Niemeyer quota conservation. <strong>On SIFT-100K, Normalized Exponential achieves +24.01% throughput</strong> (3,091.0 vs. 2,492.5 QPS) and -37.62% P95 latency (0.486 vs. 0.780 ms) at 0.9926 Recall@10. For memory-constrained deployments, <strong>Pure SQ8 ADC + <code>drop_raw_vectors()</code> reduces index-owned RAM by -46.66%</strong> (41.85 MB vs. 78.47 MB FP32) at 0.9770 recall (12,437.2 isolated QPS).
               </div>
             </div>
 
@@ -200,119 +200,122 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Export Topology
               </button>
-              <button class="btn-stitch btn-stitch-primary" id="btn-run-benchmark-suite">
+              <button class="btn-stitch btn-stitch-primary" id="btn-view-benchmark-suite">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                Run Benchmark Suite
+                View Benchmark Results
               </button>
+              <a class="btn-stitch btn-stitch-secondary" href="https://aradhyags7.github.io/AdaptiveVec/workbench/">
+                Open React Workbench
+              </a>
             </div>
           </div>
 
           <!-- Operating Regimes Summary (Comparative Pareto Matrix) -->
           <div class="regimes-grid-3">
-            <!-- Regime A: High-Throughput (Step 5 Ada-ef) -->
+            <!-- Regime A: Normalized Exponential Geometry Allocation -->
             <div class="regime-card featured">
               <div class="regime-header">
                 <div class="regime-title-wrap">
-                  <span class="regime-badge highlight">Regime A (Step 5 Ada-ef)</span>
-                  <span class="text-xs text-muted">High-throughput frontier</span>
+                  <span class="regime-badge highlight">Regime A (NormExp 0.5 / 0.5)</span>
+                  <span class="text-xs text-muted">Geometry-aware throughput</span>
                 </div>
-                <span class="regime-badge highlight">FP32 payload</span>
+                <span class="regime-badge highlight">FP32 L0 quota B0=1.6M</span>
               </div>
               <div class="regime-hero-number">
-                <span id="regime-a-hero-qps">7,075.3</span> <span class="text-xs text-muted">QPS</span>
-                <span class="regime-delta-tag" id="regime-a-hero-delta">+50.3%</span>
+                <span id="regime-a-hero-qps">3,091.0</span> <span class="text-xs text-muted">QPS</span>
+                <span class="regime-delta-tag" id="regime-a-hero-delta">+24.01%</span>
               </div>
               <div class="text-xs text-muted mt-1">
-                Dynamic efSearch with adaptive stagnation termination
+                Layer-decoupled allocation (beta_0=1, beta_u=0) + Strict RNG pruning
               </div>
               <div class="regime-metrics-grid">
                 <div class="regime-metric-item">
                   <span class="regime-metric-k">Recall@10</span>
-                  <span class="regime-metric-v text-cyan" id="regime-a-recall">0.9745 <span class="text-xs text-muted">(Parity cf. 0.9856 at Step 4)</span></span>
+                  <span class="regime-metric-v text-cyan" id="regime-a-recall">0.9926 <span class="text-xs text-muted">(Control: 0.9929)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Graph Edges</span>
-                  <span class="regime-metric-v" id="regime-a-edges">2,509,138 <span class="text-xs text-emerald" id="regime-a-edges-delta">(-7.4%)</span></span>
+                  <span class="regime-metric-k">Nominal L0 Quota</span>
+                  <span class="regime-metric-v" id="regime-a-edges">1,600,000 <span class="text-xs text-emerald" id="regime-a-edges-delta">(Conserved)</span></span>
                 </div>
                 <div class="regime-metric-item">
                   <span class="regime-metric-k">Latency P95</span>
-                  <span class="regime-metric-v" id="regime-a-lat">1.42 ms <span class="text-xs text-emerald">(-24.9%)</span></span>
+                  <span class="regime-metric-v" id="regime-a-lat">0.486 ms <span class="text-xs text-emerald">(-37.62%)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">RAM / Build</span>
-                  <span class="regime-metric-v">59.2 MB / 33.5s <span class="text-xs text-emerald">(-28.1%)</span></span>
+                  <span class="regime-metric-k">Graph RAM / Evals</span>
+                  <span class="regime-metric-v">27.50 MB / 1,169.1 <span class="text-xs text-emerald">(-2.6%)</span></span>
                 </div>
               </div>
             </div>
 
-            <!-- Regime B: Memory-Compressed (Step 6 SQ8) -->
+            <!-- Regime B: Pure SQ8 ADC (Purged FP32) -->
             <div class="regime-card">
               <div class="regime-header">
                 <div class="regime-title-wrap">
-                  <span class="regime-badge highlight">Regime B (Step 6 SQ8)</span>
-                  <span class="text-xs text-muted">Memory-compact frontier</span>
+                  <span class="regime-badge highlight">Regime B (Pure SQ8 Purged)</span>
+                  <span class="text-xs text-muted">Isolated process RAM</span>
                 </div>
-                <span class="regime-badge">INT8 Asym SQ8</span>
+                <span class="regime-badge">AVX2 SQ8 ADC</span>
               </div>
               <div class="regime-hero-number">
-                22.5 <span class="text-xs text-muted">MB RAM</span>
-                <span class="regime-delta-tag">-62.4%</span>
+                41.85 <span class="text-xs text-muted">MB RAM</span>
+                <span class="regime-delta-tag">-46.66%</span>
               </div>
               <div class="text-xs text-muted mt-1">
-                Quantized distance re-ranking with edge pruning preserved
+                Purges raw FP32 vectors via drop_raw_vectors() (no 9.45x rerank drop)
               </div>
               <div class="regime-metrics-grid">
                 <div class="regime-metric-item">
                   <span class="regime-metric-k">Recall@10</span>
-                  <span class="regime-metric-v">0.9594 <span class="text-xs text-muted">(INT8 payload)</span></span>
+                  <span class="regime-metric-v">0.9770 <span class="text-xs text-muted">(Isolated 100K)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Peak QPS</span>
-                  <span class="regime-metric-v">2,987.6 <span class="text-xs text-muted">(Re-ranking)</span></span>
+                  <span class="regime-metric-k">Isolated QPS</span>
+                  <span class="regime-metric-v">12,437.2 <span class="text-xs text-muted">(Pure SQ8 ADC)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Vector Payload</span>
-                  <span class="regime-metric-v">12.8 MB <span class="text-xs text-emerald">(-75.0%)</span></span>
+                  <span class="regime-metric-k">Vector Buffer</span>
+                  <span class="regime-metric-v">12.21 MB <span class="text-xs text-emerald">(-75.0%)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Graph Edges / Build</span>
-                  <span class="regime-metric-v">2.51M / 64.0s</span>
+                  <span class="regime-metric-k">OS Working Set</span>
+                  <span class="regime-metric-v">56.70 MB <span class="text-xs text-emerald">(-39.3%)</span></span>
                 </div>
               </div>
             </div>
 
-            <!-- Control: Baseline HNSW -->
+            <!-- Control: Strict RNG Uniform -->
             <div class="regime-card">
               <div class="regime-header">
                 <div class="regime-title-wrap">
                   <span class="regime-badge control">Control baseline</span>
-                  <span class="text-xs text-muted">Standard HNSW (Step 0/1)</span>
+                  <span class="text-xs text-muted">Strict RNG Uniform</span>
                 </div>
-                <span class="regime-badge control">Unmodified baseline</span>
+                <span class="regime-badge control">Fixed M=16 control</span>
               </div>
               <div class="regime-hero-number">
-                4,708.1 <span class="text-xs text-muted">QPS</span>
+                2,492.5 <span class="text-xs text-muted">QPS</span>
                 <span class="text-xs text-muted">Baseline</span>
               </div>
               <div class="text-xs text-muted mt-1">
-                Fixed capacity M=16, efConstruction=100, efSearch=64
+                Fixed M=16, efConstruction=120, efSearch=64 (k=100)
               </div>
               <div class="regime-metrics-grid">
                 <div class="regime-metric-item">
                   <span class="regime-metric-k">Recall@10</span>
-                  <span class="regime-metric-v">0.9913</span>
+                  <span class="regime-metric-v">0.9929</span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Graph Edges</span>
-                  <span class="regime-metric-v">2,710,240 <span class="text-xs text-muted">(M=16)</span></span>
+                  <span class="regime-metric-k">Nominal L0 Quota</span>
+                  <span class="regime-metric-v">1,600,000 <span class="text-xs text-muted">(M=16)</span></span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">Latency P95</span>
-                  <span class="regime-metric-v">1.89 ms</span>
+                  <span class="regime-metric-k">Latency P95 / P99</span>
+                  <span class="regime-metric-v">0.780 / 2.062 ms</span>
                 </div>
                 <div class="regime-metric-item">
-                  <span class="regime-metric-k">RAM / Build</span>
-                  <span class="regime-metric-v">59.9 MB / 46.6s</span>
+                  <span class="regime-metric-k">Graph RAM / Build</span>
+                  <span class="regime-metric-v">27.89 MB / 30.1s</span>
                 </div>
               </div>
             </div>
@@ -1087,7 +1090,7 @@
             <div class="banner-actions">
               <button class="btn-stitch btn-stitch-secondary" id="btn-bench-rerun">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                Re-run Benchmark (10k queries)
+                Show Benchmark Results
               </button>
               <button class="btn-stitch btn-stitch-secondary" id="btn-bench-export-json">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1154,10 +1157,10 @@
                 <span class="kpi-label text-cyan">PARETO EFFICIENCY LEAD</span>
                 <svg class="chip-icon text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
               </div>
-              <div class="kpi-title-hero text-cyan">+50.3% <span class="unit-text text-white">QPS @ Parity</span></div>
+              <div class="kpi-title-hero text-cyan">+24.01% <span class="unit-text text-white">QPS @ Parity</span></div>
               <div class="kpi-footer-row mt-1">
-                <span class="text-muted text-xs">Graph Size / RAM Reduction:</span>
-                <span class="mono text-emerald">-7.4% Edges (-62.4% SQ8)</span>
+                <span class="text-muted text-xs">P95 / SQ8 Index RAM:</span>
+                <span class="mono text-emerald">-37.6% P95 (-46.7% SQ8)</span>
               </div>
             </div>
           </div>
@@ -1624,14 +1627,14 @@
               <div class="kpi-label-row">
                 <span class="dot-indicator cyan-dot"></span>
                 <span class="kpi-label">ACTIVE RUN STATUS</span>
-                <span class="kpi-sub-label">PASS 6/6</span>
+                <span class="kpi-sub-label">RECORDED</span>
               </div>
               <div class="kpi-value-row">
                 <span class="kpi-main-val text-emerald">COMPLETE</span>
               </div>
               <div class="kpi-footer-row text-xs text-muted">
-                <span>All 6 configurations validated</span>
-                <span class="mono text-cyan">10k queries</span>
+                <span>Geometry controls and isolated SQ8</span>
+                <span class="mono text-cyan">1,000 geometry queries</span>
               </div>
             </div>
 
@@ -1641,38 +1644,38 @@
                 <span class="kpi-label">OPTIMAL CONFIGURATION</span>
                 <span class="kpi-sub-label">PARETO LEAD</span>
               </div>
-              <div class="kpi-title-big text-cyan">Step 5 (Ada-ef Stagnation Exit)</div>
+              <div class="kpi-title-big text-cyan">NormExp (0.5 / 0.5) &amp; SQ8 ADC</div>
               <div class="kpi-footer-row text-xs text-muted">
-                <span>Recall@10: 0.9745 (Step 4 Parity: 0.9856)</span>
-                <span class="mono text-emerald">+54.5% QPS (7,272.8)</span>
+                <span>Recall@10: 0.9926 (Control: 0.9929)</span>
+                <span class="mono text-emerald">+24.01% QPS (3,091.0)</span>
               </div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-label-row">
                 <span class="dot-indicator cyan-dot"></span>
-                <span class="kpi-label">PEAK EDGE COMPACTION</span>
-                <span class="kpi-delta-pill text-emerald">-7.4%</span>
+                <span class="kpi-label">SQ8 RAM COMPRESSION</span>
+                <span class="kpi-delta-pill text-emerald">-46.66%</span>
               </div>
               <div class="kpi-value-row">
-                <span class="kpi-main-val">2.51M</span>
-                <span class="kpi-secondary-val">vs 2.71M</span>
+                <span class="kpi-main-val">41.85 MB</span>
+                <span class="kpi-secondary-val">vs 78.47 MB</span>
               </div>
               <div class="kpi-footer-row text-xs text-muted">
-                <span>Layer-decoupled pruning</span>
-                <span class="mono text-cyan">153.4 MB saved</span>
+                <span>Purged FP32 vector payload</span>
+                <span class="mono text-cyan">56.70 MB OS WS</span>
               </div>
             </div>
 
             <div class="kpi-card highlight-cyan-card">
               <div class="kpi-label-row">
-                <span class="kpi-label text-cyan">THROUGHPUT SPEEDUP</span>
-                <span class="kpi-delta-pill text-cyan">+28.1%</span>
+                <span class="kpi-label text-cyan">500K SCALE GAIN</span>
+                <span class="kpi-delta-pill text-cyan">+15.43%</span>
               </div>
-              <div class="kpi-title-hero text-cyan">7,840 <span class="unit-text text-white">QPS</span></div>
+              <div class="kpi-title-hero text-cyan">12,901.6 <span class="unit-text text-white">QPS</span></div>
               <div class="kpi-footer-row text-xs text-muted mt-1">
-                <span>Baseline HNSW: 6,120 QPS</span>
-                <span class="mono text-emerald">P99: 2.15ms</span>
+                <span>Uniform 500K: 11,176.6 QPS</span>
+                <span class="mono text-emerald">P95: 1.270 ms</span>
               </div>
             </div>
           </div>
@@ -1706,57 +1709,57 @@
                   <tbody>
                     <tr>
                       <td>1</td>
-                      <td class="text-white mono">Baseline HNSW (M=16, efC=150)</td>
-                      <td class="mono">2,709,125 (100%)</td>
-                      <td class="mono">46.6 s</td>
-                      <td class="mono text-white">0.9913</td>
-                      <td class="mono">4,708.1</td>
+                      <td class="text-white mono">Strict RNG Uniform Control (M=16)</td>
+                      <td class="mono">B0=1,600,000 (27.89 MB)</td>
+                      <td class="mono">30.1 s</td>
+                      <td class="mono text-white">0.9929</td>
+                      <td class="mono">2,492.5</td>
                       <td><span class="badge-tag-dark">Control Baseline</span></td>
                     </tr>
-                    <tr>
+                    <tr class="row-highlight">
                       <td>2</td>
-                      <td class="text-cyan mono">+ Dynamic M(x) &amp; efC(x)</td>
-                      <td class="mono text-emerald">2,549,825 (-5.9%)</td>
-                      <td class="mono text-white">47.9 s</td>
-                      <td class="mono text-white">0.9883</td>
-                      <td class="mono text-emerald">5,147.1 (+9.3%)</td>
-                      <td><span class="badge-tag-cyan">Density-Aware Allocation</span></td>
+                      <td class="text-cyan mono"><b>Normalized Exponential (0.5 / 0.5)</b></td>
+                      <td class="mono text-emerald"><b>B0=1,600,000 (27.50 MB)</b></td>
+                      <td class="mono text-white">34.7 s</td>
+                      <td class="mono text-white">0.9926</td>
+                      <td class="mono text-cyan"><b>3,091.0 (+24.0%)</b></td>
+                      <td><span class="badge-tag-emerald">Geometry + -37.6% P95</span></td>
                     </tr>
                     <tr>
                       <td>3</td>
-                      <td class="text-cyan mono">+ Layer-Decoupled Scaling</td>
-                      <td class="mono text-emerald">2,515,277 (-7.2%)</td>
-                      <td class="mono text-emerald">33.5 s (-28.1%)</td>
-                      <td class="mono text-white">0.9887</td>
-                      <td class="mono">4,957.5</td>
-                      <td><span class="badge-tag-cyan">Upper-Layer Pruning</span></td>
+                      <td class="text-cyan mono">Normalized Quantile (Quintiles)</td>
+                      <td class="mono">B0=1,600,000 (27.19 MB)</td>
+                      <td class="mono">---</td>
+                      <td class="mono text-white">0.9924</td>
+                      <td class="mono text-emerald">2,796.4 (+12.2%)</td>
+                      <td><span class="badge-tag-cyan">Discrete Quintiles</span></td>
                     </tr>
                     <tr>
                       <td>4</td>
-                      <td class="text-cyan mono">+ Hubness Regulation (&mu;=0.15)</td>
-                      <td class="mono text-emerald">2,510,334 (-7.3%)</td>
-                      <td class="mono text-emerald">35.8 s (-23.2%)</td>
-                      <td class="mono text-white">0.9854</td>
-                      <td class="mono text-emerald">5,452.0 (+15.8%)</td>
-                      <td><span class="badge-tag-emerald">In-Degree Capping</span></td>
+                      <td class="text-cyan mono">Shuffled Degree Control (Permuted)</td>
+                      <td class="mono">B0=1,600,000</td>
+                      <td class="mono">---</td>
+                      <td class="mono text-white">0.9939</td>
+                      <td class="mono">2,379.8 (-23.0%)</td>
+                      <td><span class="badge-tag-dark">Causal Null Control</span></td>
                     </tr>
-                    <tr class="row-highlight">
+                    <tr>
                       <td>5</td>
-                      <td class="text-cyan mono"><b>+ Ada-ef Early Exit (p=6)</b></td>
-                      <td class="mono text-emerald"><b>2,509,138 (-7.4%)</b></td>
-                      <td class="mono text-emerald"><b>33.5 s (-28.1%)</b></td>
-                      <td class="mono text-white">0.9745 (Step 4: 0.9856)</td>
-                      <td class="mono text-cyan"><b>7,075.3 (+50.3%)</b></td>
-                      <td><span class="badge-tag-emerald">Stagnation Exit</span></td>
+                      <td class="text-cyan mono">Reversed Geometry (M_sp=24, M_hub=8)</td>
+                      <td class="mono">B0=1,600,000</td>
+                      <td class="mono">---</td>
+                      <td class="mono text-white">0.9948 (+0.22 pp)</td>
+                      <td class="mono">2,933.4 (-5.1%)</td>
+                      <td><span class="badge-tag-cyan">Outlier Recall Trade</span></td>
                     </tr>
                     <tr class="row-highlight">
                       <td>6</td>
-                      <td class="text-cyan mono"><b>+ Asymmetric INT8 SQ8</b></td>
-                      <td class="mono text-emerald"><b>2,509,743 (-7.4%)</b></td>
-                      <td class="mono text-white">64.0 s</td>
-                      <td class="mono text-white">0.9594</td>
-                      <td class="mono text-white">2,987.6</td>
-                      <td><span class="badge-tag-emerald">-62.4% RAM (22.5 MB)</span></td>
+                      <td class="text-cyan mono"><b>Pure SQ8 ADC Purged (Isolated)</b></td>
+                      <td class="mono text-emerald"><b>41.85 MB Owned (-46.7%)</b></td>
+                      <td class="mono text-emerald">7.01 s</td>
+                      <td class="mono text-white">0.9770</td>
+                      <td class="mono text-cyan"><b>12,437.2</b></td>
+                      <td><span class="badge-tag-emerald">drop_raw_vectors()</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -1976,16 +1979,16 @@
             <div class="kpi-card">
               <div class="kpi-label-row">
                 <span class="dot-indicator cyan-dot"></span>
-                <span class="kpi-label">DRAM RESIDENCY (STEP 6 SQ8)</span>
-                <span class="kpi-delta-pill text-emerald">-62.4%</span>
+                <span class="kpi-label">DRAM RESIDENCY (PURE SQ8)</span>
+                <span class="kpi-delta-pill text-emerald">-46.66%</span>
               </div>
               <div class="kpi-value-row">
-                <span class="kpi-main-val">22.5 MB</span>
+                <span class="kpi-main-val">41.85 MB</span>
                 <span class="kpi-secondary-val">/ 16.0 GB</span>
               </div>
               <div class="kpi-footer-row text-xs text-muted">
-                <span>Step 1-5 (FP32): 59.2 MB</span>
-                <span class="mono text-cyan">Zero Swap</span>
+                <span>Pure FP32 Owned: 78.47 MB</span>
+                <span class="mono text-cyan">56.70 MB OS WS</span>
               </div>
             </div>
 
@@ -2039,9 +2042,9 @@
                 <canvas id="system-throughput-canvas" width="680" height="230"></canvas>
               </div>
               <div class="chart-caption-strip mt-2">
-                <span class="text-xs text-muted">Real-time rolling ticker across 60-second window</span>
+                <span class="text-xs text-muted">Audited SIFT-100K isolated &amp; geometry metrics (Checkpoint 7936c61)</span>
                 <span class="spacer"></span>
-                <span class="mono text-cyan text-xs">Peak Sustained: 7,075.3 QPS (Step 5 Ada-ef; Step 6 SQ8: 2,987.6 QPS)</span>
+                <span class="mono text-cyan text-xs">NormExp: 3,091.0 QPS | Pure SQ8: 12,437.2 QPS</span>
               </div>
             </div>
 
@@ -2050,31 +2053,31 @@
               <div class="card-top-row">
                 <div class="title-with-pill">
                   <svg class="card-icon-svg text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                  <h4>Memory Subsystem Allocation</h4>
+                  <h4>Isolated SIFT-100K Memory Ownership</h4>
                 </div>
-                <span class="badge-pill-cyan">STEP 6 SQ8: 22.5 MB (STEP 1-5 FP32: 59.2 MB)</span>
+                <span class="badge-pill-cyan">PURE SQ8: 41.85 MB (PURE FP32: 78.47 MB)</span>
               </div>
 
               <div class="m-allocation-bars mt-3">
                 <div class="m-bar-row">
                   <span class="m-label" style="width: 140px;">Vector Payloads (FP32)</span>
-                  <div class="m-track"><div class="m-fill" style="width: 86%; background: var(--cyan-primary);"></div></div>
-                  <span class="m-pct" style="width: 50px;">51.2 MB</span>
+                  <div class="m-track"><div class="m-fill" style="width: 62%; background: var(--cyan-primary);"></div></div>
+                  <span class="m-pct" style="width: 60px;">48.83 MB</span>
                 </div>
                 <div class="m-bar-row mt-2">
-                  <span class="m-label" style="width: 140px;">Adjacency Edges</span>
-                  <div class="m-track"><div class="m-fill" style="width: 12%; background: var(--emerald);"></div></div>
-                  <span class="m-pct" style="width: 50px;">7.0 MB</span>
+                  <span class="m-label" style="width: 140px;">Graph Adjacency</span>
+                  <div class="m-track"><div class="m-fill" style="width: 33%; background: var(--emerald);"></div></div>
+                  <span class="m-pct" style="width: 60px;">25.70 MB</span>
                 </div>
                 <div class="m-bar-row mt-2">
-                  <span class="m-label" style="width: 140px;">Visited Bitset Pool</span>
-                  <div class="m-track"><div class="m-fill" style="width: 2%; background: var(--amber);"></div></div>
-                  <span class="m-pct" style="width: 50px;">0.8 MB</span>
+                  <span class="m-label" style="width: 140px;">Per-Node Metadata</span>
+                  <div class="m-track"><div class="m-fill" style="width: 5%; background: var(--amber);"></div></div>
+                  <span class="m-pct" style="width: 60px;">3.91 MB</span>
                 </div>
                 <div class="m-bar-row mt-2">
-                  <span class="m-label" style="width: 140px;">Queue Scratchpads</span>
-                  <div class="m-track"><div class="m-fill" style="width: 1%; background: var(--sapphire);"></div></div>
-                  <span class="m-pct" style="width: 50px;">0.2 MB</span>
+                  <span class="m-label" style="width: 140px;">Purged SQ8 Buffer</span>
+                  <div class="m-track"><div class="m-fill" style="width: 16%; background: var(--sapphire);"></div></div>
+                  <span class="m-pct" style="width: 60px;">12.21 MB</span>
                 </div>
               </div>
 
@@ -2082,11 +2085,11 @@
                 <div class="banner-left">
                   <svg class="bolt-icon text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                   <div>
-                    <div class="savings-main-text">INT8 SQ8 Quantization Ready</div>
-                    <div class="savings-sub-text">Compresses vector payload from 51.2 MB to 12.8 MB (Index RAM: 59.2 MB &rarr; 22.5 MB)</div>
+                    <div class="savings-main-text">Pure SQ8 ADC (drop_raw_vectors)</div>
+                    <div class="savings-sub-text">Compresses vector payload from 48.83 MB to 12.21 MB (Index RAM: 78.47 MB &rarr; 41.85 MB)</div>
                   </div>
                 </div>
-                <div class="banner-right-stat mono text-cyan">-62.4% <span>RAM</span></div>
+                <div class="banner-right-stat mono text-cyan">-46.7% <span>RAM</span></div>
               </div>
             </div>
           </div>
@@ -2288,7 +2291,7 @@
   <div id="stitch-toast-container"></div>
 
   <!-- Main JavaScript Engine -->
-  <script src="app.js?v=20260919.1"></script>
+  <script src="app.js?v=20261212.2"></script>
 </body>
 </html>
 

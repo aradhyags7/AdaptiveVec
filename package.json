@@ -3,9 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix frontend-react run dev",
-    "dev:1": "npm --prefix frontend-react run dev",
-    "dev:2": "npm --prefix frontend-react2 run dev",
     "build": "npm --prefix frontend-react run build",
-    "build:2": "npm --prefix frontend-react2 run build"
+    "lint": "npm --prefix frontend-react run lint"
   }
 }

@@ -257,7 +257,7 @@ All 6 runtime safety tests in `cpp/tests/test_runtime_safety.cpp` were executed 
 5. **Zero Memory Allocation**: Measured index memory was identical before and after query execution ($\Delta \text{RAM} = 0$).
 6. **Defensive Parameter Clamping**: Out-of-bounds parameters ($efSearch < 16$ or $> 192$, $|\Delta ef| > 16$) were clamped to the safe operating envelope.
 
-All invariants have been codified in [runtime_safety_contract.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/runtime_safety_contract.md).
+All invariants have been codified in [runtime_safety_contract.md](../docs/runtime_safety_contract.md).
 
 ---
 

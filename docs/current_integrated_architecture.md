@@ -50,7 +50,7 @@ flowchart TD
 ## 1. Subsystem Architecture
 
 ### 1.1 Dataset Fingerprinting & Calibration Subsystem
-The `AutoCalibrator` ([`cpp/auto_calibrator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/auto_calibrator.hpp)) automates the search for optimal hyperparameters under strict operational budgets:
+The `AutoCalibrator` ([`cpp/auto_calibrator.hpp`](../cpp/auto_calibrator.hpp)) automates the search for optimal hyperparameters under strict operational budgets:
 1. **Query Split:** Partitions input queries into independent calibration ($50\%$) and validation ($50\%$) sets to eliminate optimistic evaluation bias.
 2. **Resource Feasibility Model:** Computes theoretical lower bounds for graph and vector storage across FP32, SQ8, and SQ4. Configurations exceeding physical limits are marked `InfeasibleWithinSearchSpace` without running costly benchmarks.
 3. **Pareto Optimization:** Evaluates candidate configurations across a multi-stage grid ($M \in [8, 32]$, $efConstruction \in [40, 200]$, $efSearch \in [16, 256]$). It records throughput (QPS), recall mean, recall Wilson-score confidence intervals ($CI_{lower}, CI_{upper}$), P99 latency, and memory footprint.

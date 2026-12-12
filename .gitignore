@@ -58,8 +58,10 @@ worktrees/
 *.zip
 *.bin
 
-# Scratch & experimental files
+# Scratch & experimental temporary files
 scratch/
+tmp/
+output/
 *.tmp
 *.temp
 *.bak

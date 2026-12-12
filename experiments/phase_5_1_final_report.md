@@ -40,7 +40,7 @@ In Phase 5.0, Uniform Canonical HNSW reported 46.06% reachability despite achiev
   - **Architecture B Advantage**: Architecture B's layer-scaled degrees and hubness regulation coincidentally produce a graph where Layer 0 is **100.00% strongly connected (SCC = 1 component)**, eliminating all directed bottlenecks even from an arbitrary Layer-0 root.
 
 ### 2.3 Reconciled Historical Claims
-All historical discrepancies have been formally reconciled in [phase_5_1_phase_5_0_correction_audit.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_phase_5_0_correction_audit.md):
+All historical discrepancies have been formally reconciled in [phase_5_1_phase_5_0_correction_audit.md](../experiments/phase_5_1_phase_5_0_correction_audit.md):
 1. **Arch B QPS (24,957 vs 24,475 QPS)**: Resolved as the timing overhead of per-query latency timestamps ($p50/p95/p99$) vs coarse batch timing.
 2. **Uniform vs Arch B on SIFT-100K**: Canonical HNSW has uniform inner-loop trip counts and denser connectivity (2.69M vs 2.42M edges). However, on high-dimensional dense embeddings (Transformer-384D), Arch B delivers higher recall and fewer distance evaluations.
 3. **Historical RAM (59.2 MB vs 101.5 MB)**: Architecture A tracked theoretical vector/edge structs; Architecture B tracks full process-allocated capacity, generation pools, and allocator headroom.
@@ -51,7 +51,7 @@ All historical discrepancies have been formally reconciled in [phase_5_1_phase_5
 
 ## 3. Stage 1 — Prior Art & Literature Review
 
-The targeted literature review is documented in [geometry_conditioned_pruning_prior_art.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/geometry_conditioned_pruning_prior_art.md):
+The targeted literature review is documented in [geometry_conditioned_pruning_prior_art.md](../docs/geometry_conditioned_pruning_prior_art.md):
 - **Relative Neighborhood Graph (RNG, Toussaint 1980)**: Defines the empty-lune condition $\max(d(p, r), d(q, r)) \ge d(p, q)$.
 - **HNSW (Malkov & Yashunin 2018)**: Operationalizes the RNG condition as an angular diversity cone ($\approx 60^\circ$) via `select_neighbors_heuristic`, using uniform global pruning ($\alpha \equiv 1.0$).
 - **DiskANN / Vamana RobustPrune (Subramanya et al. 2019)**: Introduces relaxed pruning $\alpha \cdot d(r, c) \le d(p, c)$ ($\alpha \ge 1.0$). While effective, DiskANN uses a single, fixed global constant across all nodes, ignoring manifold heterogeneity.
@@ -141,16 +141,16 @@ Evaluated under standardized conditions (12 OpenMP threads, MinGW GCC 16.1.0, AV
 
 The following authoritative files have been generated, audited, and committed to the workspace:
 
-1. **[phase_5_1_phase_5_0_correction_audit.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_phase_5_0_correction_audit.md)**: Exhaustive historical claims and experimental errata monograph.
-2. **[phase_5_1_randomization_validation.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_randomization_validation.json)**: Raw 5-seed randomized control validation dataset.
-3. **[phase_5_1_reachability_audit.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_reachability_audit.json)**: Directed BFS, WCC, SCC, and hierarchical navigability audit results.
-4. **[geometry_conditioned_pruning_prior_art.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/geometry_conditioned_pruning_prior_art.md)**: Literature review covering RNG, HNSW, NSG, DiskANN RobustPrune, and LID.
-5. **[geometry_aware_edge_selection.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/docs/geometry_aware_edge_selection.md)**: Theoretical design monograph for Geometry-Conditioned Pruning.
-6. **[phase_5_1_neighborhood_geometry.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_neighborhood_geometry.json)**: Empirical directional vector, angle, and redundancy dataset across 5,000 nodes.
-7. **[phase_5_1_pruning_ablation.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_pruning_ablation.json)**: Complete 8-way pruning ablation results across SIFT-100K and Transformer-384D.
-8. **[phase_5_1_matched_budget_results.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_matched_budget_results.json)**: Matched-budget Pareto sweeps across $efSearch \in [16, 256]$.
-9. **[phase_5_1_graph_statistics.json](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_graph_statistics.json)**: Detailed quartile degree distributions, edge length metrics, and navigability statistics.
-10. **[phase_5_1_final_report.md](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/experiments/phase_5_1_final_report.md)**: This authoritative final monograph.
+1. **[phase_5_1_phase_5_0_correction_audit.md](../experiments/phase_5_1_phase_5_0_correction_audit.md)**: Exhaustive historical claims and experimental errata monograph.
+2. **[phase_5_1_randomization_validation.json](../experiments/phase_5_1_randomization_validation.json)**: Raw 5-seed randomized control validation dataset.
+3. **[phase_5_1_reachability_audit.json](../experiments/phase_5_1_reachability_audit.json)**: Directed BFS, WCC, SCC, and hierarchical navigability audit results.
+4. **[geometry_conditioned_pruning_prior_art.md](../docs/geometry_conditioned_pruning_prior_art.md)**: Literature review covering RNG, HNSW, NSG, DiskANN RobustPrune, and LID.
+5. **[geometry_aware_edge_selection.md](../docs/geometry_aware_edge_selection.md)**: Theoretical design monograph for Geometry-Conditioned Pruning.
+6. **[phase_5_1_neighborhood_geometry.json](../experiments/phase_5_1_neighborhood_geometry.json)**: Empirical directional vector, angle, and redundancy dataset across 5,000 nodes.
+7. **[phase_5_1_pruning_ablation.json](../experiments/phase_5_1_pruning_ablation.json)**: Complete 8-way pruning ablation results across SIFT-100K and Transformer-384D.
+8. **[phase_5_1_matched_budget_results.json](../experiments/phase_5_1_matched_budget_results.json)**: Matched-budget Pareto sweeps across $efSearch \in [16, 256]$.
+9. **[phase_5_1_graph_statistics.json](../experiments/phase_5_1_graph_statistics.json)**: Detailed quartile degree distributions, edge length metrics, and navigability statistics.
+10. **[phase_5_1_final_report.md](../experiments/phase_5_1_final_report.md)**: This authoritative final monograph.
 
 ---
 

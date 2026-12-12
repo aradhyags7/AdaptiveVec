@@ -23,7 +23,7 @@ By profiling Local Intrinsic Dimensionality (LID) and allocating edge capacity u
 - **Problem:** Canonical proximity graphs enforce uniform degree bounds ($M=16$) everywhere, over-connecting low-dimensional clusters and under-connecting complex high-dimensional boundary manifolds.
 - **Why Existing Approaches Fail:** HNSW, Vamana, and FAISS assign fixed connection quotas regardless of local manifold curvature, causing search paths in high-LID regions to suffer local minima.
 - **AdaptiveVec Solution:** Budget-Normalized Layer-Decoupled Geometric Routing. Local Intrinsic Dimensionality is estimated via stabilized Levina-Bickel MLE. Edge quotas are distributed via the Largest-Remainder Algorithm ($\sum M_i(0) \equiv B_0$). Layer 0 receives geometric modulation ($\beta_0=1.0$), while upper expressway layers remain uniform ($\beta_{upper}=0.0$).
-- **Implementation:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L657-L720), [`cpp/budget_allocator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/budget_allocator.hpp#L40-L125).
+- **Implementation:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L657-L720), [`cpp/budget_allocator.hpp`](../cpp/budget_allocator.hpp#L40-L125).
 - **Strongest Reproducible Benchmark:** SIFT-500K ($N=500\text{K}, D=128$): Normalized Exponential achieves **12,901.6 QPS** and **1.27 ms P95** vs. Uniform **11,176.6 QPS** and **2.19 ms P95** at exact matched memory ($178.4\text{ MB}$).
 - **External Comparison:** Official `hnswlib` achieves higher raw QPS on flat FP32 due to packed C-arrays, but AdaptiveVec Strict RNG achieves exact algorithmic edge parity while providing dynamic lifecycle and auto-tuning capabilities.
 - **Practical Application:** Low-latency visual search and RAG systems requiring strict P95/P99 latency SLAs.
@@ -35,7 +35,7 @@ By profiling Local Intrinsic Dimensionality (LID) and allocating edge capacity u
 - **Problem:** Raw 32-bit float vectors dominate server RAM ($1.54\text{ GB}$ per million 384D vectors), bottlenecking CPU memory bandwidth during beam search traversals.
 - **Why Existing Approaches Fail:** Flat storage consumes excessive RAM; Product Quantization (PQ) introduces high quantization noise ($5\text{--}15\%$ recall loss) and complex codebook training.
 - **AdaptiveVec Solution:** Native AVX2 SIMD Scalar Quantization (SQ8 and SQ4) with Asymmetric Distance Computation (ADC) and two-stage float32 re-ranking.
-- **Implementation:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L350-L580).
+- **Implementation:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L350-L580).
 - **Strongest Reproducible Benchmark:** SIFT-100K: Native SQ8 with $2\times$ re-ranking achieves **99.60%** Recall@10 at 32,483 QPS (cutting Layer 0 vector memory by $75\%$). Native SQ4 with $3\times$ re-ranking achieves **99.67%** Recall@10 at 27,542 QPS (cutting vector memory by $87.5\%$).
 - **External Comparison:** Matches full FP32 retrieval accuracy ($>99.9\%$ recall parity) while reducing memory bandwidth by $4\times$.
 - **Practical Application:** Enterprise vector databases hosting multi-million embedding corpora on cost-constrained cloud instances.
@@ -47,7 +47,7 @@ By profiling Local Intrinsic Dimensionality (LID) and allocating edge capacity u
 - **Problem:** Real-world vector indices face continuous document updates and deletions (e.g., GDPR compliance). In proximity graphs, node deletions sever routing paths, isolating subgraphs and accumulating dead memory.
 - **Why Existing Approaches Fail:** Canonical `hnswlib` and FAISS lack native physical compaction. Deletion is supported only via basic tombstone flags, requiring full, multi-minute index reconstruction from scratch to reclaim memory.
 - **AdaptiveVec Solution:** Atomic logical deletion bitsets, local graph self-healing via mutual neighbor bridging, and zero-downtime physical compaction via contiguous buffer repacking and $O(N)$ ID remapping.
-- **Implementation:** [`cpp/adaptive_hnsw.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/adaptive_hnsw.hpp#L2100-L2480).
+- **Implementation:** [`cpp/adaptive_hnsw.hpp`](../cpp/adaptive_hnsw.hpp#L2100-L2480).
 - **Strongest Reproducible Benchmark:** Under $50\%$ churn, local graph healing achieves **$99.98\%$ recall** (+0.28% recall lift over unhealed tombstones). Compaction reclaims 100% of deleted memory in **$1.74\text{ to }2.83\text{ ms}$**, running **$75\times$ to $105\times$ faster than full index rebuild** ($134\text{ to }267\text{ ms}$).
 - **External Comparison:** Neither official `hnswlib` nor FAISS supports sub-3ms in-place compaction or mutual neighbor healing.
 - **Practical Application:** High-churn vector databases, real-time streaming recommendation systems, and strict GDPR erasure compliance.
@@ -59,7 +59,7 @@ By profiling Local Intrinsic Dimensionality (LID) and allocating edge capacity u
 - **Problem:** Tuning $M, efConstruction, efSearch$, and precision mode manually relies on guesswork, leading to memory over-provisioning and SLA violations.
 - **Why Existing Approaches Fail:** Existing libraries provide static rule-of-thumb defaults ($M=16, efC=200, efS=64$) that ignore dataset dimensionality and RAM limits. Unconstrained grid search wastes hours evaluating physically infeasible configurations.
 - **AdaptiveVec Solution:** `AutoCalibrator` constraint solver featuring analytical lower-bound screening, independent 50/50 calibration/validation query splitting, Wilson-score confidence intervals, and normalized constraint violation metrics.
-- **Implementation:** [`cpp/auto_calibrator.hpp`](file:///c:/Users/ASUS/OneDrive/Desktop/EDI/cpp/auto_calibrator.hpp#L325-L500).
+- **Implementation:** [`cpp/auto_calibrator.hpp`](../cpp/auto_calibrator.hpp#L325-L500).
 - **Strongest Reproducible Benchmark:** In 5.68 seconds, evaluated 80 configurations across FP32, SQ8, and SQ4 on SIFT-100K, discovering an SQ8 configuration that satisfied all SLA constraints with $45\%$ less memory than canonical defaults.
 - **External Comparison:** Outperforms static rule-of-thumb heuristics by discovering Pareto-optimal configurations tailored to hardware quotas.
 - **Practical Application:** Serverless vector database sizing, automated tenant provisioning in multi-tenant cloud platforms.
